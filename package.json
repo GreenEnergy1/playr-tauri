@@ -1,0 +1,24 @@
+{
+  "name": "playr",
+  "version": "2.0.1",
+  "description": "Music Player built with Rust and Tauri",
+  "scripts": {
+    "start": "tauri dev",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "dist": "tauri build"
+  },
+  "keywords": [
+    "music",
+    "player",
+    "rust",
+    "tauri",
+    "desktop"
+  ],
+  "author": "Joel Kajubi",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
