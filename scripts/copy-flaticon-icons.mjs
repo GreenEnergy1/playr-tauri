@@ -34,7 +34,7 @@ for (const font of fontFiles) {
 let css = await readFile(stylesheet, 'utf8');
 css = css.replace(/url\((['"]?)([^)'"]+\.(?:woff2?|eot))\1\)/gi, (_match, _quote, url) => {
   const filename = path.basename(url.split('?')[0]);
-  return \`url("webfonts/\${filename}")\`;
+  return 'url("webfonts/' + filename + '")';
 });
 await mkdir(outputRoot, { recursive: true });
 await writeFile(path.join(outputRoot, 'uicons-regular-rounded.css'), css);

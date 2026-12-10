@@ -284,7 +284,7 @@ function updatePlaybackModeButtons() {
 
   loopBtn.title = modeLabels[loopMode];
   loopBtn.setAttribute('aria-label', modeLabels[loopMode]);
-  loopBtn.innerHTML = `<i class="fi fi-rr-repeat" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+  loopBtn.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
 }
 
 function savePlaybackState() {
