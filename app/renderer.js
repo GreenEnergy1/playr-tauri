@@ -1097,7 +1097,7 @@ function clearTrackLyrics(message = 'No synced lyrics found') {
   activeLyricIndex = -1;
   lyricsTrackPath = '';
   if (lyricsStatus) lyricsStatus.textContent = message;
-  if (lyricsContent) lyricsContent.innerHTML = '<p class="lyrics-empty">Add a same-name .lrc file beside the audio track to see timed lyrics here.</p>';
+  if (lyricsContent) lyricsContent.innerHTML = '<p class="lyrics-empty">Add a same-name .lrc or .txt file beside the audio track to see lyrics here.</p>';
 }
 
 function parseLrcLyrics(source) {
@@ -1134,15 +1134,25 @@ async function loadTrackLyrics(track) {
   lyricsTrackPath = requestedPath;
   currentLyrics = [];
   activeLyricIndex = -1;
-  lyricsStatus.textContent = 'Looking for .lrc';
+  lyricsStatus.textContent = 'Looking for lyrics';
   lyricsContent.innerHTML = '<p class="lyrics-empty">Looking for a matching lyrics file…</p>';
   try {
     const source = await invoke('load_track_lyrics', { trackPath: requestedPath });
     if (lyricsTrackPath !== requestedPath || getCurrentTrack()?.path !== requestedPath) return;
     currentLyrics = parseLrcLyrics(source || '');
     if (!currentLyrics.length) {
-      lyricsStatus.textContent = 'No .lrc file';
-      lyricsContent.innerHTML = '<p class="lyrics-empty">No synced lyrics found. Place a matching .lrc file beside this track.</p>';
+      const plainLines = String(source || '').split(/\\r?\\n/);
+      if (plainLines.some(line => line.trim())) {
+        lyricsStatus.textContent = 'Plain text lyrics';
+        lyricsContent.innerHTML = plainLines
+          .map(line => line.trim()
+            ? '<p class="lyric-line lyric-plain-line">' + escapeHtml(line.trim()) + '</p>'
+            : '<div class="lyric-spacer"></div>')
+          .join('');
+        return;
+      }
+      lyricsStatus.textContent = 'No lyrics file';
+      lyricsContent.innerHTML = '<p class="lyrics-empty">No lyrics found. Add a same-name .lrc or .txt file beside this track.</p>';
       return;
     }
     lyricsStatus.textContent = `${currentLyrics.length} synced lines`;
