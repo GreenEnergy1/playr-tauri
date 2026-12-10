@@ -606,12 +606,16 @@ fn load_track_lyrics(track_path: String) -> Result<Option<String>, String> {
         return Ok(None);
     }
 
-    let lyrics_path = audio_path.with_extension("lrc");
-    let metadata = match fs::metadata(&lyrics_path) {
-        Ok(metadata) if metadata.is_file() => metadata,
-        _ => return Ok(None),
-    };
     const MAX_LYRICS_BYTES: u64 = 1024 * 1024;
+    // Prefer timed lyrics; use a same-name plain-text file only when no LRC exists.
+    let lyrics_path = [audio_path.with_extension("lrc"), audio_path.with_extension("txt")]
+        .into_iter()
+        .find(|path| path.is_file());
+
+    let Some(lyrics_path) = lyrics_path else {
+        return Ok(None);
+    };
+    let metadata = fs::metadata(&lyrics_path).map_err(|err| err.to_string())?;
     if metadata.len() > MAX_LYRICS_BYTES {
         return Err("Lyrics file exceeds the 1 MiB limit".to_string());
     }
