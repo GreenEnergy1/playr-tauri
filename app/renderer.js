@@ -29,6 +29,9 @@ const playPauseBtn = document.getElementById('play-pause');
 const fullscreenPlayer = document.getElementById('fullscreen-player');
 const fullscreenCloseBtn = document.getElementById('fullscreen-close');
 const fullscreenAlbumArt = document.getElementById('fullscreen-album-art');
+const nowPlayingCover = document.getElementById('now-playing-cover');
+const lyricsContent = document.getElementById('lyrics-content');
+const lyricsStatus = document.getElementById('lyrics-status');
 const fullscreenTitleDiv = document.getElementById('fullscreen-title');
 const fullscreenArtistDiv = document.getElementById('fullscreen-artist');
 const fullscreenPlayPauseBtn = document.getElementById('fullscreen-play-pause');
@@ -65,6 +68,9 @@ let radioStations = [];
 let radioSearchResults = [];
 let radioSearchFilters = { query: '', country: '', state: '', language: '' };
 let isSearchingRadio = false;
+let currentLyrics = [];
+let activeLyricIndex = -1;
+let lyricsTrackPath = '';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -91,6 +97,7 @@ function setAlbumArt(imageUrl = NO_ART_IMAGE) {
   const value = imageUrl ? `url("${imageUrl}")` : '';
   albumArt.style.backgroundImage = value;
   fullscreenAlbumArt.style.backgroundImage = value;
+  if (nowPlayingCover) nowPlayingCover.style.backgroundImage = value;
 }
 
 function showAppStatus(message) {
@@ -320,7 +327,9 @@ function updateTrackMeta(track) {
   titleDiv.textContent = track?.title || track?.name || 'No track selected';
   artistDiv.textContent = track?.artist || (track ? 'Unknown artist' : 'Choose a folder to start listening');
   fullscreenTitleDiv.textContent = titleDiv.textContent;
-  fullscreenArtistDiv.textContent = artistDiv.textContent;
+  fullscreenArtistDiv.textContent = track
+    ? [track.artist || 'Unknown artist', track.album].filter(Boolean).join(' · ')
+    : 'Choose a folder to start listening';
 }
 
 function getFilteredTracks() {
@@ -622,9 +631,10 @@ function updateGroupedLibraryDisplay(view) {
       <section class="library-group">
         <div class="library-group-header">
           <button class="library-group-play" data-index="0" data-track-list="${escapeHtml(label)}" title="Play ${escapeHtml(label)}" aria-label="Play ${escapeHtml(label)}">
+          ${trackThumbnailHtml(tracks.indexOf(groupTracks[0]))}
           <span class="library-group-summary">
             <span class="library-group-title">${escapeHtml(label)}</span>
-            <span class="library-group-count">${groupTracks.length} ${groupTracks.length === 1 ? 'track' : 'tracks'}</span>
+            <span class="library-group-count">${view === 'albums' ? escapeHtml(groupTracks[0].artist || 'Various artists') + ' · ' : ''}${groupTracks.length} ${groupTracks.length === 1 ? 'track' : 'tracks'}</span>
           </span>
           <i class="fa-solid fa-play" aria-hidden="true"></i>
           </button>
@@ -833,6 +843,7 @@ function resetPlaybackState() {
   audio.load();
   updateTrackMeta();
   setAlbumArt();
+  clearTrackLyrics('Waiting for a track');
   updatePlayPauseButton();
   updateProgress();
 }
@@ -940,7 +951,7 @@ async function playTrack(index, tracks = playbackTracks) {
   audio.src = track.url;
   if (!isRadioTrack(track)) saveCurrentTrack();
   updateTrackMeta(track);
-  await extractAlbumArt(track);
+  await Promise.all([extractAlbumArt(track), loadTrackLyrics(track)]);
   await audio.play();
   if (!isRadioTrack(track)) saveQueueState();
   updateLibraryDisplay();
@@ -961,6 +972,7 @@ async function playRadioStation(station) {
   audio.loop = false;
   audio.src = track.url;
   updateTrackMeta(track);
+  clearTrackLyrics('Lyrics are not available for radio streams');
   setAlbumArt(track.artwork || NO_ART_IMAGE);
   await audio.play();
   updateLibraryDisplay();
@@ -1076,6 +1088,105 @@ function playNextAfterTrackEnd() {
   const hasNextTrack = currentIndex < playbackTracks.length - 1;
   if (hasNextTrack || loopMode === 'all') {
     nextTrack();
+  }
+}
+
+function clearTrackLyrics(message = 'No synced lyrics found') {
+  currentLyrics = [];
+  activeLyricIndex = -1;
+  lyricsTrackPath = '';
+  if (lyricsStatus) lyricsStatus.textContent = message;
+  if (lyricsContent) lyricsContent.innerHTML = '<p class="lyrics-empty">Add a same-name .lrc file beside the audio track to see timed lyrics here.</p>';
+}
+
+function parseLrcLyrics(source) {
+  const lines = [];
+  let offset = 0;
+  const timestampPattern = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+  for (const rawLine of String(source || '').split(/\r?\n/)) {
+    const offsetMatch = rawLine.match(/^\[offset:([+-]?\d+)\]/i);
+    if (offsetMatch) {
+      offset = Number(offsetMatch[1]) / 1000;
+      continue;
+    }
+    const text = rawLine.replace(timestampPattern, '').trim();
+    if (!text) continue;
+    timestampPattern.lastIndex = 0;
+    let match;
+    while ((match = timestampPattern.exec(rawLine)) !== null) {
+      const fraction = match[3] || '0';
+      const milliseconds = Number(fraction.padEnd(3, '0').slice(0, 3));
+      const time = Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000 + offset;
+      if (time >= 0) lines.push({ time, text });
+    }
+    timestampPattern.lastIndex = 0;
+  }
+  return lines.sort((a, b) => a.time - b.time);
+}
+
+async function loadTrackLyrics(track) {
+  if (!track || isRadioTrack(track) || !track.path) {
+    clearTrackLyrics(isRadioTrack(track) ? 'Radio stream' : 'No track selected');
+    return;
+  }
+  const requestedPath = track.path;
+  lyricsTrackPath = requestedPath;
+  currentLyrics = [];
+  activeLyricIndex = -1;
+  lyricsStatus.textContent = 'Looking for .lrc';
+  lyricsContent.innerHTML = '<p class="lyrics-empty">Looking for a matching lyrics file…</p>';
+  try {
+    const source = await invoke('load_track_lyrics', { trackPath: requestedPath });
+    if (lyricsTrackPath !== requestedPath || getCurrentTrack()?.path !== requestedPath) return;
+    currentLyrics = parseLrcLyrics(source || '');
+    if (!currentLyrics.length) {
+      lyricsStatus.textContent = 'No .lrc file';
+      lyricsContent.innerHTML = '<p class="lyrics-empty">No synced lyrics found. Place a matching .lrc file beside this track.</p>';
+      return;
+    }
+    lyricsStatus.textContent = `${currentLyrics.length} synced lines`;
+    renderSyncedLyrics();
+    syncLyricsToPlayback();
+  } catch (error) {
+    console.warn('Could not load track lyrics', error);
+    if (lyricsTrackPath === requestedPath) {
+      lyricsStatus.textContent = 'Lyrics unavailable';
+      lyricsContent.innerHTML = '<p class="lyrics-empty">Could not read the matching .lrc file.</p>';
+    }
+  }
+}
+
+function renderSyncedLyrics() {
+  lyricsContent.innerHTML = currentLyrics.map((line, index) =>
+    `<button class="lyric-line" data-lyric-index="${index}" type="button">${escapeHtml(line.text)}</button>`
+  ).join('');
+  Array.from(lyricsContent.querySelectorAll('.lyric-line')).forEach(button => {
+    button.onclick = () => {
+      const line = currentLyrics[Number(button.dataset.lyricIndex)];
+      if (!line || !Number.isFinite(line.time)) return;
+      audio.currentTime = Math.min(line.time, Number.isFinite(audio.duration) ? audio.duration : line.time);
+      if (audio.paused) audio.play().catch(error => console.warn('Could not resume playback', error));
+      syncLyricsToPlayback(true);
+    };
+  });
+}
+
+function syncLyricsToPlayback(forceScroll = false) {
+  if (!currentLyrics.length) return;
+  const time = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+  let nextIndex = -1;
+  for (let index = 0; index < currentLyrics.length; index += 1) {
+    if (currentLyrics[index].time <= time) nextIndex = index;
+    else break;
+  }
+  if (nextIndex === activeLyricIndex && !forceScroll) return;
+  activeLyricIndex = nextIndex;
+  const lines = lyricsContent.querySelectorAll('.lyric-line');
+  lines.forEach((line, index) => {
+    line.classList.toggle('is-active', index === activeLyricIndex);
+  });
+  if (activeLyricIndex >= 0) {
+    lines[activeLyricIndex]?.scrollIntoView({ behavior: forceScroll ? 'smooth' : 'auto', block: 'center' });
   }
 }
 
@@ -1355,12 +1466,14 @@ audio.onpause = () => {
 };
 audio.ontimeupdate = () => {
   updateProgress();
+  syncLyricsToPlayback();
   saveCurrentPlaybackPosition();
 };
 audio.ondurationchange = updateProgress;
 audio.onloadedmetadata = () => {
   restorePendingPlaybackPosition();
   updateProgress();
+  syncLyricsToPlayback(true);
   saveCurrentPlaybackPosition(true);
 };
 audio.onended = () => {
