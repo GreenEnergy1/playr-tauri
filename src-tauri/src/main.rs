@@ -3,11 +3,12 @@
 use std::{
     collections::HashSet,
     fs,
+    io::Cursor,
     path::{Path, PathBuf},
 };
 
 use base64::{engine::general_purpose, Engine as _};
-use lofty::{file::TaggedFileExt, prelude::Accessor, read_from_path};
+use lofty::{file::{AudioFile, TaggedFileExt}, prelude::Accessor, read_from_path};
 use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
@@ -40,6 +41,7 @@ struct AudioEntry {
     title: String,
     artist: String,
     album: String,
+    duration_seconds: f64,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -323,6 +325,9 @@ fn get_audio_files(folder_path: &Path) -> Vec<AudioEntry> {
             .to_string_lossy()
             .replace('\\', "/");
         let (title, artist, album) = metadata_for_path(path, &name);
+        let duration_seconds = read_from_path(path)
+            .map(|tagged_file| tagged_file.properties().duration().as_secs_f64())
+            .unwrap_or(0.0);
 
         files.push(AudioEntry {
             name,
@@ -330,6 +335,7 @@ fn get_audio_files(folder_path: &Path) -> Vec<AudioEntry> {
             title,
             artist,
             album,
+            duration_seconds,
         });
     }
 
@@ -566,12 +572,57 @@ fn get_album_art(track_path: String) -> Result<Option<String>, String> {
         return Ok(None);
     };
 
-    let mime = picture
+    let original_mime = picture
         .mime_type()
         .map(|mime| mime.to_string())
         .unwrap_or_else(|| "image/jpeg".to_string());
-    let encoded = general_purpose::STANDARD.encode(picture.data());
+    let original_data = picture.data();
+
+    // Keep artwork responses lightweight for repeated use in library thumbnails.
+    let (mime, image_data) = match image::load_from_memory(original_data) {
+        Ok(decoded) => {
+            let thumbnail = decoded.thumbnail(320, 320);
+            let mut output = Cursor::new(Vec::new());
+            if thumbnail
+                .write_to(&mut output, image::ImageFormat::Jpeg)
+                .is_ok()
+            {
+                ("image/jpeg".to_string(), output.into_inner())
+            } else {
+                (original_mime, original_data.to_vec())
+            }
+        }
+        Err(_) => (original_mime, original_data.to_vec()),
+    };
+
+    let encoded = general_purpose::STANDARD.encode(image_data);
     Ok(Some(format!("data:{mime};base64,{encoded}")))
+}
+
+#[tauri::command]
+fn load_track_lyrics(track_path: String) -> Result<Option<String>, String> {
+    let audio_path = Path::new(&track_path);
+    if !audio_path.is_file() {
+        return Ok(None);
+    }
+
+    const MAX_LYRICS_BYTES: u64 = 1024 * 1024;
+    // Prefer timed lyrics; use a same-name plain-text file only when no LRC exists.
+    let lyrics_path = [audio_path.with_extension("lrc"), audio_path.with_extension("txt")]
+        .into_iter()
+        .find(|path| path.is_file());
+
+    let Some(lyrics_path) = lyrics_path else {
+        return Ok(None);
+    };
+    let metadata = fs::metadata(&lyrics_path).map_err(|err| err.to_string())?;
+    if metadata.len() > MAX_LYRICS_BYTES {
+        return Err("Lyrics file exceeds the 1 MiB limit".to_string());
+    }
+
+    fs::read_to_string(lyrics_path)
+        .map(Some)
+        .map_err(|err| err.to_string())
 }
 
 #[tauri::command]
@@ -607,6 +658,7 @@ fn main() {
             save_radio_stations,
             search_radio_stations,
             get_album_art,
+            load_track_lyrics,
             update_media_metadata,
             setup_taskbar_buttons
         ])

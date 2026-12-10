@@ -1,124 +1,174 @@
 # Playr
 
-**A minimalist desktop music player for a quieter, more intentional listening experience.**
+**A focused desktop music player for your local library, with internet radio built in.**
 
-Playr keeps the focus on your local music library: open a folder, browse your tracks, build a queue, and listen. No feeds, recommendation engine, accounts, or unnecessary interface clutter.
+Playr is designed around the music you already have. Choose a folder, browse your collection, build a queue, and listen. When you want something different, search for radio stations or add a direct stream URL. No accounts, recommendation feeds, or unnecessary interface clutter.
 
-> **Repository edition:** Tauri-based Playr 2.0.1  
-> **Project status:** In development  
-> **Technology:** Rust, Tauri 2, HTML, CSS, and JavaScript
+> **Version:** 2.0.1  
+> **Development branch:** `gtk-build`  
+> **Status:** In development  
+> **Stack:** Rust, Tauri 2, HTML, CSS, and JavaScript
 
-This repository contains the Tauri iteration of Playr. It followed the original Electron implementation and is part of the project's ongoing evolution toward a native Rust application. The complete Rust rewrite is a future direction, not the implementation documented here.
+This repository contains the Tauri edition of Playr. It follows the original Electron application and is a step toward a leaner, cross-platform desktop player. A complete native Rust rewrite remains a possible future direction; it is not the architecture implemented here.
 
-## Why Playr?
+## What Playr does
 
-- **Local-first listening** — play music from folders on your own device.
-- **A persistent listening session** — restore your library folder, queue, current track, playback position, and playback modes.
-- **Library browsing** — search and browse tracks, artists, and albums.
-- **Queue control** — add tracks, artists, or albums; reorder and remove queued items.
-- **Internet radio** — search stations by name, country, state, or language, and play results or direct stream URLs.
-- **Personal presentation** — light and dark themes, album art, metadata, and fullscreen mode.
-- **Playback shortcuts** — keyboard shortcuts and media keys.
+### Your music library
+- Scan a selected folder and its subfolders for supported audio files.
+- Browse tracks, albums, artists, folders, and the current queue.
+- Search your collection by title, artist, album, or filename.
+- View track durations and embedded album artwork.
+- Add tracks or grouped collections to the queue, then reorder or remove queued tracks.
 
-## Features
+### Playback
+- Play, pause, skip, shuffle, and cycle through repeat modes: off, one, and all.
+- Restore the previous library folder, queue, track, and playback position.
+- Use keyboard shortcuts and supported operating-system media controls.
+- Open the immersive Now Playing view, with blurred artwork, prominent cover art, and playback controls.
 
-- Scan a selected folder for supported audio files.
-- Search by title, artist, album, or filename.
-- Play, pause, skip, shuffle, and loop tracks.
-- Build and manage a playback queue.
-- Display available album art and track metadata.
-- Restore playback and interface state after restarting.
-- Discover and play internet radio stations.
+### Lyrics
+- Load a same-name `.lrc` file beside a track and synchronize highlighted lines with playback.
+- Select a lyric line to seek to its timestamp.
+- Fall back to a same-name `.txt` file when no `.lrc` file exists.
+- Lyrics are read locally; Playr does not fetch or generate lyrics from an online service.
+
+### Internet radio
+- Search the Radio Browser directory by station name, country, state, or language.
+- Save stations to your own station list, or add a station using its direct HTTP(S) stream URL.
+- Play a station from the Radio library view.
+- Use the dedicated radio presentation in Now Playing: live station artwork and metadata, with no lyrics pane or seek bar.
+
+Radio playback uses the station's stream URL. Availability, format support, and playback reliability depend on the station and the stream itself.
+
+### Appearance
+- Switch between light and dark themes.
+- Browse a compact library interface with horizontal navigation.
+- Use the artwork-led full-screen player for music and a simplified live-radio layout for stations.
 
 ## Supported audio formats
 
-The folder scanner currently recognizes these extensions:
+The folder scanner recognizes these file extensions:
 
-`aac`, `aiff`, `alac`, `flac`, `m4a`, `mp3`, `ogg`, `opus`, `wav`, `webm`, and `wma`.
+```
+aac  aiff  alac  flac  m4a  mp3  ogg  opus  wav  webm  wma
+```
 
-Format recognition does not guarantee that every file will decode or play correctly on every system; playback depends on the runtime and platform support.
+Recognizing an extension does not guarantee that every file will decode on every system. Actual playback depends on the platform's webview and media support.
 
-## Requirements
+## Platforms
 
-- Node.js and npm
-- Rust toolchain and Cargo
-- Tauri 2 CLI (installed through the project's npm dependencies)
-- Platform-specific Tauri build prerequisites
+Playr is built with Tauri 2 and is intended for **Linux, Windows, and macOS**. The GitHub Actions workflow builds a platform matrix for all three operating systems.
 
-See the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/) for native dependencies required by your operating system.
+Native dependencies and available bundle formats differ by platform. The actual installers produced by a build depend on Tauri's configuration and the host environment. Consult the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) before setting up a local build machine.
 
 ## Getting started
 
-Clone the repository and install JavaScript dependencies:
+### Requirements
+- Node.js and npm
+- Rust stable toolchain and Cargo
+- Python 3 and pip
+- Pillow (used to normalize the application PNG icon)
+- The native dependencies required by Tauri 2 on your operating system
+
+### Clone and install
 
 ```bash
 git clone https://github.com/GreenEnergy1/playr-tauri.git
 cd playr-tauri
+python -m pip install Pillow
+python scripts/prepare_icons.py
 npm install
 ```
 
-Run the desktop app in development mode:
+The npm post-install script copies the Flaticon UIcons rounded-regular stylesheet and font files into `app/vendor/`, so the app does not depend on a font CDN at runtime.
+
+### Run in development
 
 ```bash
 npm run dev
 ```
 
-The `npm start` command is an alias for the Tauri development command.
+`npm start` is an alias for the same Tauri development command.
 
-Build the application:
+### Build
 
 ```bash
 npm run build
 ```
 
-Create platform bundles:
+Create distributable bundles with:
 
 ```bash
 npm run dist
 ```
 
-The output and available package formats depend on the host platform and the bundle configuration.
+Tauri writes build output under `src-tauri/target/release/bundle/`. Bundle formats depend on the current platform and Tauri configuration.
 
-## Architecture
-
-Playr uses a small web-based interface hosted inside a Tauri desktop window. Rust handles native integration and filesystem-oriented work; the frontend handles presentation, playback controls, queue interaction, and user experience.
+## Project layout
 
 ```text
 playr-tauri/
 ├── app/
-│   ├── index.html       # Interface markup
-│   ├── style.css        # Styling and themes
-│   └── renderer.js      # UI, playback, queue, and shortcuts
+│   ├── index.html
+│   ├── renderer.js
+│   ├── style.css
+│   ├── modules/
+│   │   ├── artwork.js
+│   │   ├── catalog.js
+│   │   ├── folders.js
+│   │   ├── library.js
+│   │   ├── lyrics.js
+│   │   ├── media-session.js
+│   │   ├── playback.js
+│   │   ├── queue.js
+│   │   ├── radio.js
+│   │   ├── shortcuts.js
+│   │   └── theme.js
+│   ├── assets/
+│   ├── fonts/
+│   └── vendor/
+├── docs/
+│   └── architecture.md
+├── scripts/
+│   ├── copy-flaticon-icons.mjs
+│   └── prepare_icons.py
 ├── src-tauri/
-│   ├── src/main.rs      # Native host, scanning, metadata, persistence
-│   ├── Cargo.toml       # Rust dependencies
-│   └── tauri.conf.json  # Window, security, and bundle configuration
-├── package.json          # Development and build scripts
+│   ├── capabilities/
+│   ├── icons/
+│   ├── src/main.rs
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+├── .github/workflows/build.yml
+├── package.json
 └── README.md
 ```
 
-More detail is available in [docs/architecture.md](docs/architecture.md).
+See [docs/architecture.md](docs/architecture.md) for the frontend modules, Rust commands, data flow, and persistence model.
+
+## Build automation
+
+The `Build Playr` workflow runs on pushes and pull requests targeting `gtk-build` or `master`, and on version tags matching `v*`. It builds on Linux, Windows, and macOS, prepares the application icon, checks the renderer JavaScript syntax, installs dependencies, and uploads generated bundles as workflow artifacts.
+
+The workflow uses concurrency cancellation for a ref, so a newer push can cancel an older in-progress build. A cancelled run is not a successful build. Check the individual platform jobs and their logs when diagnosing a failure.
 
 ## Contributing
 
-Contributions, bug reports, documentation improvements, and thoughtful feature proposals are welcome.
+Bug reports, focused improvements, and documentation contributions are welcome.
 
-Before opening a pull request:
+1. Check existing issues before opening a duplicate.
+2. Describe the problem and the expected behavior.
+3. Keep pull requests focused and explain how the change was tested.
+4. Test the affected workflow on the platforms you can access.
+5. Update the documentation when behavior, setup, or architecture changes.
 
-1. Check existing issues and discussions to avoid duplicate work.
-2. Keep changes focused and explain the problem they solve.
-3. Test the affected workflow locally, and note any platform-specific limitations.
-4. Update documentation when behavior, setup, or supported platforms change.
+Playr is intentionally restrained. New features should make listening, browsing, or managing a library better—not make the interface busier.
 
-Playr is intentionally minimal. Features should strengthen the listening experience rather than add noise or complexity.
+## Project evolution
 
-## Project direction
-
-The project has evolved through multiple desktop implementations:
-
-- **Electron:** the original desktop iteration, with Chromium bundled into the app.
-- **Tauri:** the newer iteration, using a Rust native host and the operating system's webview.
-- **Native Rust rewrite:** a future direction under consideration; not represented as complete in this repository.
+- **Electron:** the original desktop implementation.
+- **Tauri:** the current Rust-hosted desktop implementation, using the system webview.
+- **Cross-platform development:** the `gtk-build` branch, where the interface and native integration are being refined for Linux, Windows, and macOS.
+- **Native Rust:** a possible future rewrite, not a claim about the current codebase.
 
 ## Author
 
@@ -126,4 +176,8 @@ Joel Kajubi
 
 ## License
 
-This repository is licensed under the [ISC License](LICENSE).
+Playr is released under the [ISC License](LICENSE).
+
+### Icon attribution
+
+The interface uses the Flaticon UIcons rounded-regular icon font, provided by [Flaticon](https://www.flaticon.com/uicons) under its free license with attribution.

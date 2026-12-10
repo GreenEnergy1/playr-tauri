@@ -13,6 +13,7 @@ tauri-build = { version = "2", features = [] }
 base64 = "0.22"
 dirs-next = "2"
 lofty = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 rfd = "0.15"
 reqwest = { version = "0.12", features = ["blocking", "json"] }
 serde = { version = "1", features = ["derive"] }

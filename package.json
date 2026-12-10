@@ -6,7 +6,8 @@
     "start": "tauri dev",
     "dev": "tauri dev",
     "build": "tauri build",
-    "dist": "tauri build"
+    "dist": "tauri build",
+    "postinstall": "node scripts/copy-flaticon-icons.mjs"
   },
   "keywords": [
     "music",
@@ -20,5 +21,8 @@
   "type": "module",
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0"
+  },
+  "dependencies": {
+    "@flaticon/flaticon-uicons": "3.3.1"
   }
 }
