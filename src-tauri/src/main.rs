@@ -559,44 +559,60 @@ fn search_radio_stations(filters: RadioSearchInput) -> Result<Vec<RadioSearchRes
         .collect())
 }
 
-#[tauri::command]
-fn get_album_art(track_path: String) -> Result<Option<String>, String> {
-    let tagged_file = read_from_path(track_path).map_err(|err| err.to_string())?;
-    let Some(tag) = tagged_file
-        .primary_tag()
-        .or_else(|| tagged_file.first_tag())
-    else {
-        return Ok(None);
-    };
-    let Some(picture) = tag.pictures().first() else {
-        return Ok(None);
-    };
+fn folder_artwork(path: &Path) -> Option<Vec<u8>> {
+    let directory = path.parent()?;
+    let preferred_names = [
+        "cover.jpg", "cover.jpeg", "cover.png",
+        "folder.jpg", "folder.jpeg", "folder.png",
+        "front.jpg", "front.jpeg", "front.png",
+        "album.jpg", "album.jpeg", "album.png",
+        "artwork.jpg", "artwork.jpeg", "artwork.png",
+    ];
 
-    let original_mime = picture
-        .mime_type()
-        .map(|mime| mime.to_string())
-        .unwrap_or_else(|| "image/jpeg".to_string());
-    let original_data = picture.data();
-
-    // Keep artwork responses lightweight for repeated use in library thumbnails.
-    let (mime, image_data) = match image::load_from_memory(original_data) {
-        Ok(decoded) => {
-            let thumbnail = decoded.thumbnail(320, 320);
-            let mut output = Cursor::new(Vec::new());
-            if thumbnail
-                .write_to(&mut output, image::ImageFormat::Jpeg)
-                .is_ok()
-            {
-                ("image/jpeg".to_string(), output.into_inner())
-            } else {
-                (original_mime, original_data.to_vec())
+    for preferred in preferred_names {
+        let candidate = directory.join(preferred);
+        if candidate.is_file() {
+            if let Ok(bytes) = fs::read(candidate) {
+                if image::load_from_memory(&bytes).is_ok() {
+                    return Some(bytes);
+                }
             }
         }
-        Err(_) => (original_mime, original_data.to_vec()),
-    };
+    }
 
-    let encoded = general_purpose::STANDARD.encode(image_data);
-    Ok(Some(format!("data:{mime};base64,{encoded}")))
+    None
+}
+
+fn encode_artwork_thumbnail(image_data: &[u8]) -> Option<String> {
+    let decoded = image::load_from_memory(image_data).ok()?;
+    let thumbnail = decoded.thumbnail(320, 320);
+    let mut output = Cursor::new(Vec::new());
+    thumbnail.write_to(&mut output, image::ImageFormat::Jpeg).ok()?;
+
+    let encoded = general_purpose::STANDARD.encode(output.into_inner());
+    Some(format!("data:image/jpeg;base64,{encoded}"))
+}
+
+#[tauri::command]
+fn get_album_art(track_path: String) -> Result<Option<String>, String> {
+    let audio_path = Path::new(&track_path);
+    if !audio_path.is_file() {
+        return Ok(None);
+    }
+
+    // Embedded tags take priority. Folder-level cover files are the fallback
+    // used by many album-ripped and carefully organized music libraries.
+    let embedded_artwork = read_from_path(audio_path)
+        .ok()
+        .and_then(|tagged_file| {
+            tagged_file
+                .primary_tag()
+                .or_else(|| tagged_file.first_tag())
+                .and_then(|tag| tag.pictures().first().map(|picture| picture.data().to_vec()))
+        });
+
+    let artwork = embedded_artwork.or_else(|| folder_artwork(audio_path));
+    Ok(artwork.as_deref().and_then(encode_artwork_thumbnail))
 }
 
 #[tauri::command]
