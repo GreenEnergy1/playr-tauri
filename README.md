@@ -29,7 +29,8 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 - Search by title, artist, album, or filename.
 - Play, pause, skip, shuffle, and loop tracks.
 - Build and manage a playback queue.
-- Display available album art and track metadata.
+- Display embedded album artwork as compact thumbnails throughout the library and in the player.
+- Load artwork on demand and cache it for the current library session.
 - Restore playback and interface state after restarting.
 - Discover and play internet radio stations.
 
