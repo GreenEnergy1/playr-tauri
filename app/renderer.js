@@ -343,7 +343,7 @@ function updateLibraryHeading() {
   };
   const label = labels[activeLibraryView] || 'Library';
   document.getElementById('library-page-title').textContent = label;
-  document.querySelectorAll('.rail-item[data-view]').forEach(button => {
+  document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
     const active = button.dataset.view === activeLibraryView;
     button.classList.toggle('is-active', active);
     if (active) button.setAttribute('aria-current', 'page');
@@ -351,14 +351,14 @@ function updateLibraryHeading() {
   });
 }
 
-function bindLibraryRail() {
-  document.querySelectorAll('.rail-item[data-view]').forEach(button => {
+function bindLibraryNavigation() {
+  document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
     button.addEventListener('click', () => {
       activeLibraryView = button.dataset.view;
       updateLibraryDisplay();
     });
   });
-  document.getElementById('rail-open-folder').addEventListener('click', openMusicFolder);
+  document.getElementById('open-music-folder').addEventListener('click', openMusicFolder);
 }
 
 function updateQueueDisplay(tracks = getFilteredTracks()) {
@@ -1334,12 +1334,14 @@ async function removeRadioStation(url) {
 
 function openFullscreenPlayer() {
   fullscreenPlayer.classList.add('is-open');
+  document.body.classList.add('now-playing-open');
   fullscreenPlayer.setAttribute('aria-hidden', 'false');
   updateProgress();
 }
 
 function closeFullscreenPlayer() {
   fullscreenPlayer.classList.remove('is-open');
+  document.body.classList.remove('now-playing-open');
   fullscreenPlayer.setAttribute('aria-hidden', 'true');
 }
 
@@ -1482,7 +1484,7 @@ setAlbumArt();
 updatePlayPauseButton();
 updateProgress();
 loadPlaybackState();
-bindLibraryRail();
+bindLibraryNavigation();
 updateLibraryDisplay();
 invoke('load_last_music_folder').then(result => buildQueueFromFolderResult(result));
 loadRadioStations();

@@ -29,32 +29,31 @@
   </div>
   <div id="app-status" role="status" aria-live="polite"></div>
   <div id="app-shell">
-    <aside id="library-rail" aria-label="Main navigation">
-      <div class="rail-brand" aria-label="Playr">p.</div>
-      <div class="rail-navigation" role="navigation" aria-label="Music library">
-        <button class="rail-item is-active" data-view="queue" title="Queue" aria-label="Queue"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
-        <button class="rail-item" data-view="tracks" title="Tracks" aria-label="Tracks"><i class="fa-solid fa-music" aria-hidden="true"></i></button>
-        <button class="rail-item" data-view="albums" title="Albums" aria-label="Albums"><i class="fa-solid fa-record-vinyl" aria-hidden="true"></i></button>
-        <button class="rail-item" data-view="artists" title="Artists" aria-label="Artists"><i class="fa-solid fa-users" aria-hidden="true"></i></button>
-        <button class="rail-item" data-view="folders" title="Folders" aria-label="Folders"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></button>
-        <button class="rail-item" data-view="radio" title="Radio" aria-label="Radio"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></button>
-      </div>
-      <div class="rail-bottom">
-        <button class="rail-item" id="rail-open-folder" title="Add music folder" aria-label="Add music folder"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i></button>
-      </div>
-    </aside>
     <main id="library-main">
       <header id="library-toolbar">
-        <div class="library-heading">
-          <span class="library-eyebrow">YOUR COLLECTION</span>
-          <h1 id="library-page-title">Queue</h1>
+        <div class="library-toolbar-top">
+          <div class="library-heading">
+            <span class="library-eyebrow">PLAYR LIBRARY</span>
+            <h1 id="library-page-title">Queue</h1>
+          </div>
+          <div class="library-toolbar-actions">
+            <div id="search-bar-container">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input id="search-bar" type="search" placeholder="Search your music" aria-label="Search tracks">
+              <kbd>Ctrl F</kbd>
+            </div>
+            <button id="open-music-folder" class="toolbar-add-folder" title="Add music folder"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i><span>Add folder</span></button>
+            <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+          </div>
         </div>
-        <div id="search-bar-container">
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input id="search-bar" type="search" placeholder="Search your music" aria-label="Search tracks">
-          <kbd>Ctrl F</kbd>
-        </div>
-        <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+        <nav id="library-navigation" aria-label="Library views">
+          <button class="library-nav-item is-active" data-view="queue"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Queue</span></button>
+          <button class="library-nav-item" data-view="tracks"><i class="fa-solid fa-music" aria-hidden="true"></i><span>Tracks</span></button>
+          <button class="library-nav-item" data-view="albums"><i class="fa-solid fa-record-vinyl" aria-hidden="true"></i><span>Albums</span></button>
+          <button class="library-nav-item" data-view="artists"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Artists</span></button>
+          <button class="library-nav-item" data-view="folders"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i><span>Folders</span></button>
+          <button class="library-nav-item" data-view="radio"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span>Radio</span></button>
+        </nav>
       </header>
       <div id="queue"></div>
     </main>
