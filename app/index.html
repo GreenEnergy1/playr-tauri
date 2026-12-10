@@ -43,31 +43,58 @@
     </div>
   </div>
   <div id="app-status" role="status" aria-live="polite"></div>
-  <div id="player-container">
-    <div id="search-bar-container">
-        <input id="search-bar" type="text" placeholder="Search tracks..." aria-label="Search tracks">
-    </div>
-    <div id="album-art" role="button" tabindex="0" title="Full screen player" aria-label="Open full screen player"></div>
-    <div id="track-meta">
-      <div id="title">No track selected</div>
-      <div id="artist">Choose a folder to start listening</div>
-    </div>
-    <div id="mini-progress-panel">
-      <input id="mini-progress-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Track progress">
-      <div id="mini-progress-time">
-        <span id="mini-current-time">0:00</span>
-        <span id="mini-duration">0:00</span>
+  <div id="app-shell">
+    <aside id="library-rail" aria-label="Main navigation">
+      <div class="rail-brand" aria-label="Playr">p.</div>
+      <div class="rail-navigation" role="navigation" aria-label="Music library">
+        <button class="rail-item is-active" data-view="queue" title="Queue" aria-label="Queue"><i class="fa-solid fa-list-music" aria-hidden="true"></i></button>
+        <button class="rail-item" data-view="tracks" title="Tracks" aria-label="Tracks"><i class="fa-solid fa-music" aria-hidden="true"></i></button>
+        <button class="rail-item" data-view="albums" title="Albums" aria-label="Albums"><i class="fa-solid fa-record-vinyl" aria-hidden="true"></i></button>
+        <button class="rail-item" data-view="artists" title="Artists" aria-label="Artists"><i class="fa-solid fa-user-group" aria-hidden="true"></i></button>
+        <button class="rail-item" data-view="folders" title="Folders" aria-label="Folders"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></button>
+        <button class="rail-item" data-view="radio" title="Radio" aria-label="Radio"><i class="fa-solid fa-radio" aria-hidden="true"></i></button>
       </div>
-    </div>
-    <div id="controls">
-      <button id="prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
-      <button id="play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-      <button id="next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
-      <button id="shuffle" title="Shuffle" aria-label="Shuffle"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
-      <button id="loop" title="Loop" aria-label="Loop"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>
-    </div>
+      <div class="rail-bottom">
+        <button class="rail-item" id="rail-open-folder" title="Add music folder" aria-label="Add music folder"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i></button>
+      </div>
+    </aside>
+    <main id="library-main">
+      <header id="library-toolbar">
+        <div class="library-heading">
+          <span class="library-eyebrow">YOUR COLLECTION</span>
+          <h1 id="library-page-title">Queue</h1>
+        </div>
+        <div id="search-bar-container">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="search-bar" type="search" placeholder="Search your music" aria-label="Search tracks">
+          <kbd>Ctrl F</kbd>
+        </div>
+        <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+      </header>
+      <div id="queue"></div>
+    </main>
+    <section id="player-container" aria-label="Playback controls">
+      <div id="album-art" role="button" tabindex="0" title="Open Now Playing" aria-label="Open Now Playing"></div>
+      <div id="track-meta">
+        <div id="title">No track selected</div>
+        <div id="artist">Choose a folder to start listening</div>
+      </div>
+      <div id="mini-progress-panel">
+        <input id="mini-progress-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Track progress">
+        <div id="mini-progress-time">
+          <span id="mini-current-time">0:00</span>
+          <span id="mini-duration">0:00</span>
+        </div>
+      </div>
+      <div id="controls">
+        <button id="prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+        <button id="play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+        <button id="next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+        <button id="shuffle" title="Shuffle" aria-label="Shuffle"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
+        <button id="loop" title="Loop" aria-label="Loop"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>
+      </div>
+    </section>
   </div>
-  <div id="queue"></div>
   <div id="fullscreen-player" aria-hidden="true">
     <div id="fullscreen-top-bar">
       <span class="now-playing-label">NOW PLAYING</span>
