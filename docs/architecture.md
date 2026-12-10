@@ -31,6 +31,7 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 4. When a row becomes visible, the frontend requests its embedded artwork once; the native layer returns a downsized image and the frontend reuses it for subsequent views and playback.
 5. Playback controls update the current listening session.
 6. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
+
 Exact command names and payload details should be verified against the current source before treating this overview as an API contract.
 
 ## Dependencies and build
