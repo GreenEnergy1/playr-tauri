@@ -3,6 +3,7 @@
 use std::{
     collections::HashSet,
     fs,
+    io::Cursor,
     path::{Path, PathBuf},
 };
 
@@ -566,11 +567,30 @@ fn get_album_art(track_path: String) -> Result<Option<String>, String> {
         return Ok(None);
     };
 
-    let mime = picture
+    let original_mime = picture
         .mime_type()
         .map(|mime| mime.to_string())
         .unwrap_or_else(|| "image/jpeg".to_string());
-    let encoded = general_purpose::STANDARD.encode(picture.data());
+    let original_data = picture.data();
+
+    // Keep artwork responses lightweight for repeated use in library thumbnails.
+    let (mime, image_data) = match image::load_from_memory(original_data) {
+        Ok(decoded) => {
+            let thumbnail = decoded.thumbnail(320, 320);
+            let mut output = Cursor::new(Vec::new());
+            if thumbnail
+                .write_to(&mut output, image::ImageFormat::Jpeg)
+                .is_ok()
+            {
+                ("image/jpeg".to_string(), output.into_inner())
+            } else {
+                (original_mime, original_data.to_vec())
+            }
+        }
+        Err(_) => (original_mime, original_data.to_vec()),
+    };
+
+    let encoded = general_purpose::STANDARD.encode(image_data);
     Ok(Some(format!("data:{mime};base64,{encoded}")))
 }
 
