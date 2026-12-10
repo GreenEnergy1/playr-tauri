@@ -388,6 +388,7 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
       const actualIndex = queue.indexOf(track);
       return `<div class="queue-track${track === currentTrack ? ' active' : ''}" data-index="${actualIndex}" draggable="true">
         <span class="queue-number">${i + 1}</span>
+        ${trackThumbnailHtml(actualIndex)}
         <span class="track-info">
           <span class="track-title">${escapeHtml(track.title || track.name)}</span>
           <span class="track-artist">${escapeHtml(track.artist || 'Unknown artist')}</span>
@@ -414,6 +415,7 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
   `;
 
   bindLibraryTabs();
+  applyTrackThumbnails(queueDiv, queue);
   document.getElementById('clear-queue').onclick = clearQueue;
 
   Array.from(document.getElementsByClassName('queue-remove')).forEach(button => {
@@ -503,7 +505,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
     const index = visibleTracks.indexOf(track);
     return `<div class="library-track folder-track">
       <button class="library-track-play" data-index="${index}" title="Play track" aria-label="Play ${escapeHtml(track.title || fileName)}">
-        <span class="folder-file-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
+        ${trackThumbnailHtml(index)}
         <span class="folder-file-info">
           <span class="track-title">${escapeHtml(track.title || fileName)}</span>
           <span class="track-artist">${escapeHtml(track.artist || track.album || fileName)}</span>
@@ -545,6 +547,7 @@ function updateFoldersDisplay() {
   `;
 
   bindLibraryTabs();
+  applyTrackThumbnails(queueDiv, tracks);
   Array.from(queueDiv.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => playAsQueue(Number(button.getAttribute('data-index')), tracks);
   });
@@ -563,8 +566,9 @@ function updateTracksDisplay() {
     ? tracks.map((track, i) => {
       return `<div class="library-track${track === currentTrack ? ' active' : ''}">
         <button class="library-track-play" data-index="${i}" title="Play track" aria-label="Play ${escapeHtml(track.title || track.name)}">
-          <span class="track-title">${escapeHtml(track.title || track.name)}</span>
-          <span class="track-artist">${escapeHtml(track.artist || 'Unknown artist')}${track.album ? ` - ${escapeHtml(track.album)}` : ''}</span>
+          ${trackThumbnailHtml(i)}
+          <span class="track-info"><span class="track-title">${escapeHtml(track.title || track.name)}</span>
+          <span class="track-artist">${escapeHtml(track.artist || 'Unknown artist')}${track.album ? ` - ${escapeHtml(track.album)}` : ''}</span></span>
         </button>
         <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.name)} to queue" data-index="${i}">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -585,6 +589,7 @@ function updateTracksDisplay() {
   `;
 
   bindLibraryTabs();
+  applyTrackThumbnails(queueDiv, tracks);
   Array.from(document.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => playAsQueue(Number(button.getAttribute('data-index')), tracks);
   });
@@ -631,8 +636,9 @@ function updateGroupedLibraryDisplay(view) {
           ${groupTracks.map((track, groupIndex) => {
             return `<div class="library-track${track === currentTrack ? ' active' : ''}">
               <button class="library-track-play" data-index="${groupIndex}" data-track-list="${escapeHtml(label)}" title="Play track" aria-label="Play ${escapeHtml(track.title || track.name)}">
-                <span class="track-title">${escapeHtml(track.title || track.name)}</span>
-                <span class="track-artist">${escapeHtml(view === 'artists' ? (track.album || 'Unknown album') : (track.artist || 'Unknown artist'))}</span>
+                ${trackThumbnailHtml(groupIndex)}
+                <span class="track-info"><span class="track-title">${escapeHtml(track.title || track.name)}</span>
+                <span class="track-artist">${escapeHtml(view === 'artists' ? (track.album || 'Unknown album') : (track.artist || 'Unknown artist'))}</span></span>
               </button>
               <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.name)} to queue" data-index="${groupIndex}" data-track-list="${escapeHtml(label)}">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -654,6 +660,7 @@ function updateGroupedLibraryDisplay(view) {
   `;
 
   bindLibraryTabs();
+  groups.forEach(([, groupTracks]) => applyTrackThumbnails(queueDiv, groupTracks));
   Array.from(document.getElementsByClassName('library-group-play')).forEach(button => {
     button.onclick = () => {
       const scopedTracks = getScopedTracks(view, button.getAttribute('data-track-list'));
@@ -1072,28 +1079,54 @@ function playNextAfterTrackEnd() {
   }
 }
 
-async function extractAlbumArt(track) {
-  try {
-    if (isRadioTrack(track)) {
-      setAlbumArt(track.artwork || NO_ART_IMAGE);
-      return;
-    }
+async function loadTrackArtwork(track) {
+  if (!track || isRadioTrack(track)) return track?.artwork || '';
+  if (track.artworkLoaded) return track.artwork || '';
+  if (track.artworkPromise) return track.artworkPromise;
 
-    if (track.path) {
-      const artwork = await invoke('get_album_art', { trackPath: track.path });
-      if (artwork) {
-        track.artwork = artwork;
-        setAlbumArt(artwork);
-        return;
+  track.artworkPromise = (async () => {
+    try {
+      if (track.path) {
+        const artwork = await invoke('get_album_art', { trackPath: track.path });
+        if (artwork) track.artwork = artwork;
       }
-    } else if (track.artwork) {
-      setAlbumArt(track.artwork);
-      return;
+    } catch (error) {
+      console.warn('Could not read embedded artwork', error);
+    } finally {
+      track.artworkLoaded = true;
+      track.artworkPromise = null;
     }
-  } catch (e) {
-    // Fallback to default art
+    return track.artwork || '';
+  })();
+
+  return track.artworkPromise;
+}
+
+function applyTrackThumbnails(container, tracks) {
+  if (!container) return;
+  const images = Array.from(container.querySelectorAll('[data-artwork-index]'));
+  images.forEach(async image => {
+    const track = tracks[Number(image.getAttribute('data-artwork-index'))];
+    if (!track) return;
+    const artwork = await loadTrackArtwork(track);
+    if (artwork && image.isConnected) {
+      image.src = artwork;
+      image.classList.add('has-artwork');
+    }
+  });
+}
+
+function trackThumbnailHtml(index) {
+  return `<span class="track-thumb"><img data-artwork-index="${index}" src="${NO_ART_IMAGE}" alt="" aria-hidden="true" loading="lazy"></span>`;
+}
+
+async function extractAlbumArt(track) {
+  if (isRadioTrack(track)) {
+    setAlbumArt(track.artwork || NO_ART_IMAGE);
+    return;
   }
-  setAlbumArt();
+  const artwork = await loadTrackArtwork(track);
+  setAlbumArt(artwork || NO_ART_IMAGE);
 }
 
 async function loadRadioStations() {
