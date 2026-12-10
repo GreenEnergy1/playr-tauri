@@ -4,9 +4,12 @@ import { createPlaybackController } from './modules/playback.js';
 import { createLibraryController } from './modules/library.js';
 import { createQueueController } from './modules/queue.js';
 import { buildFolderTree } from './modules/folders.js';
+import { createArtworkController } from './modules/artwork.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
+const artworkController = createArtworkController({ invoke, isRadioTrack: track => Boolean(track?.isRadio) });
+const { loadTrackArtwork } = artworkController;
 const appWindow = tauri.window.getCurrentWindow();
 
 function assetUrl(assetPath) {
@@ -986,29 +989,6 @@ function saveCurrentPlaybackPosition(force = false) {
 
 
 
-
-function clearTloadTrackArtwork(track) {
-  if (!track || isRadioTrack(track)) return track?.artwork || '';
-  if (track.artworkLoaded) return track.artwork || '';
-  if (track.artworkPromise) return track.artworkPromise;
-
-  track.artworkPromise = (async () => {
-    try {
-      if (track.path) {
-        const artwork = await invoke('get_album_art', { trackPath: track.path });
-        if (artwork) track.artwork = artwork;
-      }
-    } catch (error) {
-      console.warn('Could not read embedded artwork', error);
-    } finally {
-      track.artworkLoaded = true;
-      track.artworkPromise = null;
-    }
-    return track.artwork || '';
-  })();
-
-  return track.artworkPromise;
-}
 
 function hydrateTrackThumbnail(image) {
   const track = image?._playrTrack;
