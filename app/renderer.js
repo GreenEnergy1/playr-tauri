@@ -644,6 +644,7 @@ function updateGroupedLibraryDisplay(view) {
                 ${trackThumbnailHtml(tracks.indexOf(track))}
                 <span class="track-info"><span class="track-title">${escapeHtml(track.title || track.name)}</span>
                 <span class="track-artist">${escapeHtml(view === 'artists' ? (track.album || 'Unknown album') : (track.artist || 'Unknown artist'))}</span></span>
+                <span class="track-duration">${formatTime(Number(track.durationSeconds) || 0)}</span>
               </button>
               <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.name)} to queue" data-index="${groupIndex}" data-track-list="${escapeHtml(label)}">
                 <i class="fi fi-rr-plus" aria-hidden="true"></i>
