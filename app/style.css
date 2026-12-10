@@ -3042,3 +3042,22 @@ body.now-playing-open #player-container { display: none !important; }
   .radio-form { flex-wrap:wrap; }
   .radio-form input { flex:1 1 40%; }
 }
+
+.track-duration {
+  flex: 0 0 58px;
+  width: 58px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.queue-track .track-duration { margin-left: auto; margin-right: 12px; }
+.library-track-play { min-width: 0; }
+.library-track-play .track-info { flex: 1; }
+.library-track-play .track-duration { margin-left: 16px; }
+.folder-track .track-duration { margin-left: 14px; }
+@media (max-width: 680px) {
+  .track-duration { flex-basis: 44px; width:44px; font-size:.68rem; }
+  .queue-track .track-duration { margin-right:4px; }
+}

@@ -41,6 +41,7 @@ struct AudioEntry {
     title: String,
     artist: String,
     album: String,
+    duration_seconds: f64,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -324,6 +325,9 @@ fn get_audio_files(folder_path: &Path) -> Vec<AudioEntry> {
             .to_string_lossy()
             .replace('\\', "/");
         let (title, artist, album) = metadata_for_path(path, &name);
+        let duration_seconds = read_from_path(path)
+            .map(|tagged_file| tagged_file.properties().duration().as_secs_f64())
+            .unwrap_or(0.0);
 
         files.push(AudioEntry {
             name,
@@ -331,6 +335,7 @@ fn get_audio_files(folder_path: &Path) -> Vec<AudioEntry> {
             title,
             artist,
             album,
+            duration_seconds,
         });
     }
 
