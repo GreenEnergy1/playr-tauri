@@ -1102,17 +1102,37 @@ async function loadTrackArtwork(track) {
   return track.artworkPromise;
 }
 
-function applyTrackThumbnails(container, tracks) {
-  if (!container) return;
-  const images = Array.from(container.querySelectorAll('[data-artwork-index]'));
-  images.forEach(async image => {
-    const track = tracks[Number(image.getAttribute('data-artwork-index'))];
-    if (!track) return;
-    const artwork = await loadTrackArtwork(track);
+function hydrateTrackThumbnail(image) {
+  const track = image?._playrTrack;
+  if (!track || image.dataset.artworkLoaded === 'true') return;
+  image.dataset.artworkLoaded = 'true';
+  loadTrackArtwork(track).then(artwork => {
     if (artwork && image.isConnected) {
       image.src = artwork;
       image.classList.add('has-artwork');
     }
+  });
+}
+
+const artworkObserver = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      artworkObserver.unobserve(entry.target);
+      hydrateTrackThumbnail(entry.target);
+    });
+  }, { root: queueDiv, rootMargin: '160px' })
+  : null;
+
+function applyTrackThumbnails(container, tracks) {
+  if (!container) return;
+  const images = Array.from(container.querySelectorAll('[data-artwork-index]'));
+  images.forEach(image => {
+    const track = tracks[Number(image.getAttribute('data-artwork-index'))];
+    if (!track) return;
+    image._playrTrack = track;
+    if (artworkObserver) artworkObserver.observe(image);
+    else hydrateTrackThumbnail(image);
   });
 }
 
