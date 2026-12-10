@@ -21,6 +21,8 @@ export function createMediaSessionController({
   let unlistenNativeEvents = null;
   let lastNativePosition = -Infinity;
   let lastNativeStatus = '';
+  let lastNativeShuffle = null;
+  let lastNativeRepeatMode = '';
   let currentTrack = null;
   let currentPlaybackState = {
     isPlaying: false,
@@ -179,17 +181,21 @@ export function createMediaSessionController({
 
     if (!nativeReady) return;
     const safePosition = Number.isFinite(position) ? Math.max(0, position) : 0;
+    const repeatMode = REPEAT_MODE[loopMode] || REPEAT_MODE.off;
+    const playbackModesChanged = Boolean(shuffle) !== lastNativeShuffle || repeatMode !== lastNativeRepeatMode;
     const statusChanged = status !== lastNativeStatus;
-    if (!statusChanged && Math.abs(safePosition - lastNativePosition) < 5) return;
+    if (!statusChanged && !playbackModesChanged && Math.abs(safePosition - lastNativePosition) < 5) return;
 
     lastNativeStatus = status;
     lastNativePosition = safePosition;
+    lastNativeShuffle = Boolean(shuffle);
+    lastNativeRepeatMode = repeatMode;
     invoke('plugin:media|set_playback_info', {
       info: {
         status,
         position: safePosition,
         shuffle: Boolean(shuffle),
-        repeatMode: REPEAT_MODE[loopMode] || REPEAT_MODE.off,
+        repeatMode,
         playbackRate: 1
       }
     }).catch(error => console.warn('Could not update native playback state', error));
