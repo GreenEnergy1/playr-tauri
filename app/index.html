@@ -29,6 +29,19 @@
   </div>
   <div id="app-status" role="status" aria-live="polite"></div>
   <div id="app-shell">
+    <aside id="library-sidebar" aria-label="Music library">
+      <div class="sidebar-brand"><img src="assets/icon.png" alt=""><span>Playr</span></div>
+      <div class="sidebar-library-label">YOUR LIBRARY</div>
+      <nav id="library-navigation" role="tablist" aria-label="Library views" aria-orientation="vertical">
+        <button class="library-nav-item is-active" type="button" role="tab" aria-selected="true" aria-controls="queue" data-view="queue"><i class="fi fi-rr-list" aria-hidden="true"></i><span>Queue</span></button>
+        <button class="library-nav-item" type="button" role="tab" aria-selected="false" aria-controls="queue" tabindex="-1" data-view="tracks"><i class="fi fi-rr-music" aria-hidden="true"></i><span>Tracks</span></button>
+        <button class="library-nav-item" type="button" role="tab" aria-selected="false" aria-controls="queue" tabindex="-1" data-view="albums"><i class="fi fi-rr-disc" aria-hidden="true"></i><span>Albums</span></button>
+        <button class="library-nav-item" type="button" role="tab" aria-selected="false" aria-controls="queue" tabindex="-1" data-view="artists"><i class="fi fi-rr-users" aria-hidden="true"></i><span>Artists</span></button>
+        <button class="library-nav-item" type="button" role="tab" aria-selected="false" aria-controls="queue" tabindex="-1" data-view="folders"><i class="fi fi-rr-folder" aria-hidden="true"></i><span>Folders</span></button>
+        <button class="library-nav-item" type="button" role="tab" aria-selected="false" aria-controls="queue" data-view="radio" tabindex="-1"><i class="fi fi-rr-radio" aria-hidden="true"></i><span>Radio</span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="sidebar-status-dot"></span><span>YOUR MUSIC, YOUR SPACE</span></div>
+    </aside>
     <main id="library-main">
       <header id="library-toolbar">
         <div class="library-toolbar-top">
@@ -47,14 +60,6 @@
             <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fi fi-rr-adjust" aria-hidden="true"></i></button>
           </div>
         </div>
-        <nav id="library-navigation" aria-label="Library views">
-          <button class="library-nav-item is-active" data-view="queue"><i class="fi fi-rr-list" aria-hidden="true"></i><span>Queue</span></button>
-          <button class="library-nav-item" data-view="tracks"><i class="fi fi-rr-music" aria-hidden="true"></i><span>Tracks</span></button>
-          <button class="library-nav-item" data-view="albums"><i class="fi fi-rr-disc" aria-hidden="true"></i><span>Albums</span></button>
-          <button class="library-nav-item" data-view="artists"><i class="fi fi-rr-users" aria-hidden="true"></i><span>Artists</span></button>
-          <button class="library-nav-item" data-view="folders"><i class="fi fi-rr-folder" aria-hidden="true"></i><span>Folders</span></button>
-          <button class="library-nav-item" data-view="radio"><i class="fi fi-rr-radio" aria-hidden="true"></i><span>Radio</span></button>
-        </nav>
       </header>
       <div id="queue"></div>
     </main>
