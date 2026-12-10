@@ -1,9 +1,10 @@
 # Playr
 
-**A minimalist desktop music player for a quieter, more intentional listening experience.**
+**A cross-platform desktop music player built around your local library.**
 
 Playr keeps the focus on your local music library: open a folder, browse your tracks, build a queue, and listen. No feeds, recommendation engine, accounts, or unnecessary interface clutter.
 
+> **Development track:** `gtk-build`  
 > **Repository edition:** Tauri-based Playr 2.0.1  
 > **Project status:** In development  
 > **Technology:** Rust, Tauri 2, HTML, CSS, and JavaScript
@@ -18,6 +19,7 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 - **Queue control** — add tracks, artists, or albums; reorder and remove queued items.
 - **Internet radio** — search stations by name, country, state, or language, and play results or direct stream URLs.
 - **Personal presentation** — light and dark themes, album art, metadata, and fullscreen mode.
+- **Cross-platform direction** — Linux, Windows, and macOS builds from one codebase, with platform-aware integration rather than a Linux-only application.
 - **Playback shortcuts** — keyboard shortcuts and media keys.
 
 ## Features
@@ -37,6 +39,14 @@ The folder scanner currently recognizes these extensions:
 `aac`, `aiff`, `alac`, `flac`, `m4a`, `mp3`, `ogg`, `opus`, `wav`, `webm`, and `wma`.
 
 Format recognition does not guarantee that every file will decode or play correctly on every system; playback depends on the runtime and platform support.
+
+## Platform support
+
+Playr is intended to run on **Linux, Windows, and macOS**. The interface should adapt to each platform while keeping one consistent product identity. On Linux, the visual language will take cues from GNOME and modern desktop conventions; this does not make the application GNOME-only or require GTK widgets.
+
+Native integrations will be implemented behind platform-specific code where necessary. For example, Linux MPRIS support should not become a dependency that prevents Windows or macOS builds.
+
+The `gtk-build` development branch is the cross-platform redesign track. Features described as planned are not yet implemented merely because they appear in the roadmap.
 
 ## Requirements
 
@@ -77,7 +87,7 @@ Create platform bundles:
 npm run dist
 ```
 
-The output and available package formats depend on the host platform and the bundle configuration.
+The output and available package formats depend on the host platform. The GitHub Actions workflow builds on Linux, Windows, and macOS and uploads each platform's generated bundles as workflow artifacts.
 
 ## Architecture
 
@@ -93,6 +103,9 @@ playr-tauri/
 │   ├── src/main.rs      # Native host, scanning, metadata, persistence
 │   ├── Cargo.toml       # Rust dependencies
 │   └── tauri.conf.json  # Window, security, and bundle configuration
+├── .github/
+│   └── workflows/
+│       └── build.yml     # Linux, Windows, and macOS CI builds
 ├── package.json          # Development and build scripts
 └── README.md
 ```
@@ -118,7 +131,8 @@ The project has evolved through multiple desktop implementations:
 
 - **Electron:** the original desktop iteration, with Chromium bundled into the app.
 - **Tauri:** the newer iteration, using a Rust native host and the operating system's webview.
-- **Native Rust rewrite:** a future direction under consideration; not represented as complete in this repository.
+- **Cross-platform redesign:** the current `gtk-build` track, focused on a richer library experience and platform-aware desktop integration.
+- **Native Rust rewrite:** a possible future direction; not represented as complete in this repository.
 
 ## Author
 
