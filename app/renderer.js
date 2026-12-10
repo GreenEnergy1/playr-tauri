@@ -461,7 +461,7 @@ function buildFolderTree(tracks) {
   const root = { name: '', path: '', folders: new Map(), tracks: [] };
 
   for (const track of tracks) {
-    const segments = String(track.name || '').replace(/\\\\/g, '/').split('/').filter(Boolean);
+    const segments = String(track.name || '').split('/').filter(Boolean);
     const fileName = segments.pop() || track.title || 'Untitled track';
     let node = root;
     let currentPath = '';
@@ -509,7 +509,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
           <span class="track-artist">${escapeHtml(track.artist || track.album || fileName)}</span>
         </span>
       </button>
-      <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.fileName)} to queue" data-index="${index}">
+      <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || fileName)} to queue" data-index="${index}">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
       </button>
     </div>`;
