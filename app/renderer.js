@@ -820,12 +820,14 @@ async function clearQueue() {
 async function removeFromQueue(index) {
   if (index < 0 || index >= queue.length) return;
 
-  const wasCurrentTrack = playbackTracks === queue && index === currentIndex;
+  const wasQueuePlayback = playbackTracks === queue;
+  const wasCurrentTrack = wasQueuePlayback && index === currentIndex;
   const wasPlaying = !audio.paused;
   const removal = queueController.removeAt(queue, index);
   const removedTrack = removal.removedTrack;
   if (!removedTrack) return;
   queue = removal.queue;
+  if (wasQueuePlayback) playbackTracks = queue;
 
   if (queue.length === 0) {
     if (playbackTracks === queue) {
@@ -885,14 +887,16 @@ function reorderQueue(fromIndex, toIndex) {
     return;
   }
 
+  const wasQueuePlayback = playbackTracks === queue;
   const activeTrack = getCurrentTrack();
-  const reordered = queueController.reorder(queue, fromIndex, toIndex, playbackTracks === queue ? activeTrack : null);
+  const reordered = queueController.reorder(queue, fromIndex, toIndex, wasQueuePlayback ? activeTrack : null);
   if (!reordered.changed) {
     clearQueueDragState();
     return;
   }
   queue = reordered.queue;
-  if (playbackTracks === queue || playbackTracks.length > 0 && playbackTracks === queue) {
+  if (wasQueuePlayback) {
+    playbackTracks = queue;
     currentIndex = reordered.currentIndex;
   }
   draggedQueueIndex = null;
@@ -952,9 +956,11 @@ async function addTracksToQueue(tracksToAdd) {
 
   const hadQueue = queue.length > 0;
   const hadActiveTrack = Boolean(getCurrentTrack());
+  const wasQueuePlayback = playbackTracks === queue;
   queue = queueController.append(queue, tracks);
 
-  if (playbackTracks === queue) {
+  if (wasQueuePlayback) {
+    playbackTracks = queue;
     if (!hadQueue) currentIndex = 0;
   } else if (!hadActiveTrack) {
     playbackTracks = queue;
@@ -1316,7 +1322,9 @@ window.addEventListener('drop', e => {
           album
         };
         libraryTracks.push(track);
+        const wasQueuePlayback = playbackTracks === queue;
         queue = queueController.append(queue, [track]);
+        if (wasQueuePlayback) playbackTracks = queue;
         addedCount += 1;
       }
     }
