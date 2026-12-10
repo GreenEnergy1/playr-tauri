@@ -201,12 +201,15 @@ button { color: inherit; cursor: pointer; }
 .queue-track.active, .library-track.active { background: var(--teal-soft); }
 .queue-number { width: 20px; color: var(--muted); text-align: center; font-size: 11px; }
 .track-thumb {
+  display: block;
+  overflow: hidden;
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
   border-radius: 5px;
   background: var(--surface-alt) center/cover no-repeat;
 }
+.track-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .track-info, .folder-file-info { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 4px; }
 .track-title { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .track-artist { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
