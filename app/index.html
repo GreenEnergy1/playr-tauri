@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Playr</title>
-  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="vendor/flaticon-uicons/uicons-regular-rounded.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,13 +17,13 @@
     <span data-tauri-drag-region>Playr</span>
     <div id="window-controls" aria-label="Window controls">
       <button id="window-minimize" title="Minimize" aria-label="Minimize">
-        <i class="fa-solid fa-minus" aria-hidden="true"></i>
+        <i class="fi fi-rr-minus" aria-hidden="true"></i>
       </button>
       <button id="window-maximize" title="Maximize" aria-label="Maximize">
-        <i class="fa-solid fa-square" aria-hidden="true"></i>
+        <i class="fi fi-rr-square" aria-hidden="true"></i>
       </button>
       <button id="window-close" title="Close" aria-label="Close">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -38,21 +38,21 @@
           </div>
           <div class="library-toolbar-actions">
             <div id="search-bar-container">
-              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <i class="fi fi-rr-search" aria-hidden="true"></i>
               <input id="search-bar" type="search" placeholder="Search your music" aria-label="Search tracks">
               <kbd>Ctrl F</kbd>
             </div>
-            <button id="open-music-folder" class="toolbar-add-folder" title="Add music folder"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i><span>Add folder</span></button>
-            <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+            <button id="open-music-folder" class="toolbar-add-folder" title="Add music folder"><i class="fi fi-rr-folder-add" aria-hidden="true"></i><span>Add folder</span></button>
+            <button id="theme-toggle" class="toolbar-theme" title="Switch theme" aria-label="Switch theme"><i class="fi fi-rr-adjust" aria-hidden="true"></i></button>
           </div>
         </div>
         <nav id="library-navigation" aria-label="Library views">
-          <button class="library-nav-item is-active" data-view="queue"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Queue</span></button>
-          <button class="library-nav-item" data-view="tracks"><i class="fa-solid fa-music" aria-hidden="true"></i><span>Tracks</span></button>
-          <button class="library-nav-item" data-view="albums"><i class="fa-solid fa-record-vinyl" aria-hidden="true"></i><span>Albums</span></button>
-          <button class="library-nav-item" data-view="artists"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Artists</span></button>
-          <button class="library-nav-item" data-view="folders"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i><span>Folders</span></button>
-          <button class="library-nav-item" data-view="radio"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span>Radio</span></button>
+          <button class="library-nav-item is-active" data-view="queue"><i class="fi fi-rr-list" aria-hidden="true"></i><span>Queue</span></button>
+          <button class="library-nav-item" data-view="tracks"><i class="fi fi-rr-music" aria-hidden="true"></i><span>Tracks</span></button>
+          <button class="library-nav-item" data-view="albums"><i class="fi fi-rr-disc" aria-hidden="true"></i><span>Albums</span></button>
+          <button class="library-nav-item" data-view="artists"><i class="fi fi-rr-users" aria-hidden="true"></i><span>Artists</span></button>
+          <button class="library-nav-item" data-view="folders"><i class="fi fi-rr-folder" aria-hidden="true"></i><span>Folders</span></button>
+          <button class="library-nav-item" data-view="radio"><i class="fi fi-rr-radio" aria-hidden="true"></i><span>Radio</span></button>
         </nav>
       </header>
       <div id="queue"></div>
@@ -71,11 +71,11 @@
         </div>
       </div>
       <div id="controls">
-        <button id="prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
-        <button id="play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-        <button id="next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
-        <button id="shuffle" title="Shuffle" aria-label="Shuffle"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
-        <button id="loop" title="Loop" aria-label="Loop"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>
+        <button id="prev" title="Previous" aria-label="Previous track"><i class="fi fi-rr-step-backward" aria-hidden="true"></i></button>
+        <button id="play-pause" title="Play" aria-label="Play"><i class="fi fi-rr-play" aria-hidden="true"></i></button>
+        <button id="next" title="Next" aria-label="Next track"><i class="fi fi-rr-step-forward" aria-hidden="true"></i></button>
+        <button id="shuffle" title="Shuffle" aria-label="Shuffle"><i class="fi fi-rr-shuffle" aria-hidden="true"></i></button>
+        <button id="loop" title="Loop" aria-label="Loop"><i class="fi fi-rr-refresh" aria-hidden="true"></i></button>
       </div>
     </section>
   </div>
@@ -83,7 +83,7 @@
     <div id="fullscreen-top-bar">
       <span class="now-playing-label">NOW PLAYING</span>
       <button id="fullscreen-close" title="Close Now Playing" aria-label="Close Now Playing">
-        <i class="fa-solid fa-compress" aria-hidden="true"></i>
+        <i class="fi fi-rr-compress" aria-hidden="true"></i>
       </button>
     </div>
     <div id="fullscreen-album-art"></div>
@@ -102,9 +102,9 @@
           </div>
         </div>
         <div id="fullscreen-controls">
-          <button id="fullscreen-prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
-          <button id="fullscreen-play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-          <button id="fullscreen-next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+          <button id="fullscreen-prev" title="Previous" aria-label="Previous track"><i class="fi fi-rr-step-backward" aria-hidden="true"></i></button>
+          <button id="fullscreen-play-pause" title="Play" aria-label="Play"><i class="fi fi-rr-play" aria-hidden="true"></i></button>
+          <button id="fullscreen-next" title="Next" aria-label="Next track"><i class="fi fi-rr-step-forward" aria-hidden="true"></i></button>
         </div>
       </section>
       <aside id="lyrics-panel" aria-label="Song lyrics">

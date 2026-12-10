@@ -284,7 +284,7 @@ function updatePlaybackModeButtons() {
 
   loopBtn.title = modeLabels[loopMode];
   loopBtn.setAttribute('aria-label', modeLabels[loopMode]);
-  loopBtn.innerHTML = `<i class="fa-solid fa-repeat" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+  loopBtn.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
 }
 
 function savePlaybackState() {
@@ -381,7 +381,7 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
           <span class="track-artist">${escapeHtml(track.artist || 'Unknown artist')}</span>
         </span>
         <button class="queue-remove" title="Remove from queue" aria-label="Remove from queue" data-index="${actualIndex}">
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
         </button>
       </div>`;
     }).join('')
@@ -393,7 +393,7 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
       <div class="queue-actions">
         <span class="queue-count">${trackCount} ${trackCount === 1 ? 'track' : 'tracks'}</span>
         <button id="clear-queue" title="Clear queue" aria-label="Clear queue"${trackCount === 0 ? ' disabled' : ''}>
-          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          <i class="fi fi-rr-trash" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -482,7 +482,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
 
   const folderId = `folder-${renderFolderNode.nextId++}`;
   const folderHeader = `<div class="folder-node-heading">
-    <span class="folder-node-icon"><i class="fa-solid fa-folder" aria-hidden="true"></i></span>
+    <span class="folder-node-icon"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>
     <span class="folder-node-name">${escapeHtml(node.name || 'Music folder')}</span>
     <span class="folder-node-count">${count}</span>
   </div>`;
@@ -497,7 +497,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
         </span>
       </button>
       <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || fileName)} to queue" data-index="${index}">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <i class="fi fi-rr-plus" aria-hidden="true"></i>
       </button>
     </div>`;
   }).join('');
@@ -554,7 +554,7 @@ function updateTracksDisplay() {
           <span class="track-artist">${escapeHtml(track.artist || 'Unknown artist')}${track.album ? ` - ${escapeHtml(track.album)}` : ''}</span></span>
         </button>
         <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.name)} to queue" data-index="${i}">
-          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <i class="fi fi-rr-plus" aria-hidden="true"></i>
         </button>
       </div>`;
     }).join('')
@@ -608,10 +608,10 @@ function updateGroupedLibraryDisplay(view) {
             <span class="library-group-title">${escapeHtml(label)}</span>
             <span class="library-group-count">${view === 'albums' ? escapeHtml(groupTracks[0].artist || 'Various artists') + ' · ' : ''}${groupTracks.length} ${groupTracks.length === 1 ? 'track' : 'tracks'}</span>
           </span>
-          <i class="fa-solid fa-play" aria-hidden="true"></i>
+          <i class="fi fi-rr-play" aria-hidden="true"></i>
           </button>
           <button class="library-add library-group-add" title="Add to queue" aria-label="Add ${escapeHtml(label)} to queue" data-track-list="${escapeHtml(label)}">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <i class="fi fi-rr-plus" aria-hidden="true"></i>
           </button>
         </div>
         <div class="library-group-tracks">
@@ -623,7 +623,7 @@ function updateGroupedLibraryDisplay(view) {
                 <span class="track-artist">${escapeHtml(view === 'artists' ? (track.album || 'Unknown album') : (track.artist || 'Unknown artist'))}</span></span>
               </button>
               <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.name)} to queue" data-index="${groupIndex}" data-track-list="${escapeHtml(label)}">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <i class="fi fi-rr-plus" aria-hidden="true"></i>
               </button>
             </div>`;
           }).join('')}
@@ -681,7 +681,7 @@ function updateRadioDisplay() {
           </span>
         </button>
         <button class="radio-save-result" title="${isSaved ? 'Saved' : 'Save station'}" aria-label="${isSaved ? 'Station saved' : `Save ${escapeHtml(result.name)}`}" data-index="${i}"${isSaved ? ' disabled' : ''}>
-          <i class="fa-solid fa-${isSaved ? 'check' : 'plus'}" aria-hidden="true"></i>
+          <i class="fi fi-rr-${isSaved ? 'check' : 'plus'}" aria-hidden="true"></i>
         </button>
       </div>`;
     }).join('')
@@ -699,7 +699,7 @@ function updateRadioDisplay() {
           </span>
         </button>
         <button class="radio-remove" title="Remove station" aria-label="Remove ${escapeHtml(station.name)}" data-url="${escapeHtml(station.url)}">
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
         </button>
       </div>
     `).join('')
@@ -716,7 +716,7 @@ function updateRadioDisplay() {
       <input id="radio-search-state" type="text" placeholder="State / region" aria-label="State or region" autocomplete="off" value="${escapeHtml(radioSearchFilters.state)}">
       <input id="radio-search-language" type="text" placeholder="Language" aria-label="Language" autocomplete="off" value="${escapeHtml(radioSearchFilters.language)}">
       <button type="submit" title="Search stations" aria-label="Search stations">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <i class="fi fi-rr-search" aria-hidden="true"></i>
       </button>
     </form>
     <div class="radio-section-header">
@@ -734,7 +734,7 @@ function updateRadioDisplay() {
       <input id="radio-name" type="text" placeholder="Station name" aria-label="Station name" autocomplete="off">
       <input id="radio-url" type="url" placeholder="https://stream.example/radio" aria-label="Stream URL" autocomplete="off">
       <button type="submit" title="Add station" aria-label="Add station">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <i class="fi fi-rr-plus" aria-hidden="true"></i>
       </button>
     </form>
     <div class="radio-list">

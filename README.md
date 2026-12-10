@@ -162,3 +162,8 @@ Joel Kajubi
 ## License
 
 This repository is licensed under the [ISC License](LICENSE).
+
+
+### Icon attribution
+
+Playr uses the Flaticon UIcons rounded regular icon font. UIcons are provided by [Flaticon](https://www.flaticon.com/uicons) and used under the free license with attribution.
