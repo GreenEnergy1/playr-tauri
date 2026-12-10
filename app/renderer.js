@@ -636,7 +636,7 @@ function updateGroupedLibraryDisplay(view) {
           ${groupTracks.map((track, groupIndex) => {
             return `<div class="library-track${track === currentTrack ? ' active' : ''}">
               <button class="library-track-play" data-index="${groupIndex}" data-track-list="${escapeHtml(label)}" title="Play track" aria-label="Play ${escapeHtml(track.title || track.name)}">
-                ${trackThumbnailHtml(groupIndex)}
+                ${trackThumbnailHtml(tracks.indexOf(track))}
                 <span class="track-info"><span class="track-title">${escapeHtml(track.title || track.name)}</span>
                 <span class="track-artist">${escapeHtml(view === 'artists' ? (track.album || 'Unknown album') : (track.artist || 'Unknown artist'))}</span></span>
               </button>
@@ -660,7 +660,7 @@ function updateGroupedLibraryDisplay(view) {
   `;
 
   bindLibraryTabs();
-  groups.forEach(([, groupTracks]) => applyTrackThumbnails(queueDiv, groupTracks));
+  applyTrackThumbnails(queueDiv, tracks);
   Array.from(document.getElementsByClassName('library-group-play')).forEach(button => {
     button.onclick = () => {
       const scopedTracks = getScopedTracks(view, button.getAttribute('data-track-list'));
