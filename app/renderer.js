@@ -245,7 +245,7 @@ async function buildQueueFromFolderResult(result, autoplay = false, notify = fal
     } else {
       audio.src = queue[currentIndex].url;
       updateTrackMeta(queue[currentIndex]);
-      await extractAlbumArt(queue[currentIndex]);
+      await Promise.all([extractAlbumArt(queue[currentIndex]), loadTrackLyrics(queue[currentIndex])]);
       updateLibraryDisplay();
     }
     if (notify) showAppStatus(`Library refreshed · ${formatTrackCount(libraryTracks.length)}`);
@@ -903,7 +903,7 @@ async function removeFromQueue(index) {
     audio.src = queue[currentIndex].url;
     saveCurrentTrack();
     updateTrackMeta(queue[currentIndex]);
-    await extractAlbumArt(queue[currentIndex]);
+    await Promise.all([extractAlbumArt(queue[currentIndex]), loadTrackLyrics(queue[currentIndex])]);
   }
 
   saveQueueState();
@@ -1005,7 +1005,7 @@ async function addTracksToQueue(tracksToAdd) {
   if (!audio.src && playbackTracks === queue && queue.length > 0) {
     audio.src = queue[currentIndex].url;
     updateTrackMeta(queue[currentIndex]);
-    await extractAlbumArt(queue[currentIndex]);
+    await Promise.all([extractAlbumArt(queue[currentIndex]), loadTrackLyrics(queue[currentIndex])]);
   }
 
   saveQueueState();
