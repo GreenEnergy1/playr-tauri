@@ -2018,3 +2018,9 @@ body[data-theme="dark"] #fullscreen-close:hover {
   width: 30px;
   height: 30px;
 }
+
+
+/* The queue now has a dedicated artwork column. */
+.queue-track {
+  grid-template-columns: 26px 34px minmax(0, 1fr) 32px;
+}
