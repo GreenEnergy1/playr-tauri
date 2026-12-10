@@ -83,6 +83,8 @@ Clone the repository and install JavaScript dependencies:
 ```bash
 git clone https://github.com/GreenEnergy1/playr-tauri.git
 cd playr-tauri
+python -m pip install Pillow
+python scripts/prepare_icons.py
 npm install
 ```
 
