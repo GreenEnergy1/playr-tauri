@@ -1,5 +1,6 @@
 import { createThemeController } from './modules/theme.js';
 import { createLyricsController } from './modules/lyrics.js';
+import { createPlaybackController } from './modules/playback.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -169,19 +170,7 @@ function updatePlayPauseButton() {
   });
 }
 
-async function togglePlayPause() {
-  if (audio.paused) {
-    if (!audio.src && playbackTracks.length > 0) {
-      await playTrack(currentIndex);
-      return;
-    }
-
-    await audio.play();
-  } else {
-    audio.pause();
-  }
-}
-
+async 
 // Handle folder selection and add all audio files to queue
 
 // Helper to extract metadata for a file
@@ -256,9 +245,26 @@ let queue = [];
 let libraryTracks = [];
 let playbackTracks = queue;
 let currentIndex = 0;
-let isShuffling = false;
-let loopMode = 'off';
 let draggedQueueIndex = null;
+const playbackController = createPlaybackController({
+  audio,
+  invoke,
+  getTracks: () => playbackTracks,
+  getIndex: () => currentIndex,
+  setIndex: index => { currentIndex = index; },
+  getCurrentTrack: () => getCurrentTrack(),
+  playTrack: (index, tracks) => playTrack(index, tracks),
+  updateButtons: () => updatePlaybackModeButtons(),
+  isRadioTrack
+});
+const {
+  togglePlayPause,
+  nextTrack,
+  prevTrack,
+  toggleShuffle,
+  toggleLoop,
+  playNextAfterTrackEnd
+} = playbackController;
 
 function getCurrentTrack() {
   return playbackTracks[currentIndex] || null;
@@ -266,14 +272,14 @@ function getCurrentTrack() {
 
 function updatePlaybackModeButtons() {
   [shuffleBtn, fullscreenShuffleBtn].forEach(button => {
-    button.classList.toggle('is-active', isShuffling);
-    button.setAttribute('aria-pressed', String(isShuffling));
+    button.classList.toggle('is-active', playbackController.isShuffling);
+    button.setAttribute('aria-pressed', String(playbackController.isShuffling));
   });
   [loopBtn, fullscreenLoopBtn].forEach(button => {
-    button.classList.toggle('is-active', loopMode !== 'off');
-    button.setAttribute('aria-pressed', String(loopMode !== 'off'));
+    button.classList.toggle('is-active', playbackController.loopMode !== 'off');
+    button.setAttribute('aria-pressed', String(playbackController.loopMode !== 'off'));
   });
-  audio.loop = loopMode === 'one';
+  audio.loop = playbackController.loopMode === 'one';
 
   const modeLabels = {
     off: 'Loop off',
@@ -287,25 +293,14 @@ function updatePlaybackModeButtons() {
   };
 
   [loopBtn, fullscreenLoopBtn].forEach(button => {
-    button.title = modeLabels[loopMode];
-    button.setAttribute('aria-label', modeLabels[loopMode]);
-    button.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+    button.title = modeLabels[playbackController.loopMode];
+    button.setAttribute('aria-label', modeLabels[playbackController.loopMode]);
+    button.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[playbackController.loopMode]}`;
   });
 }
 
-function savePlaybackState() {
-  invoke('save_playback_state', { playbackState: { isShuffling, loopMode } });
-}
 
-async function loadPlaybackState() {
-  const playbackState = await invoke('load_playback_state');
-  isShuffling = Boolean(playbackState.isShuffling);
-  loopMode = ['off', 'one', 'all'].includes(playbackState.loopMode)
-    ? playbackState.loopMode
-    : (playbackState.isLooping ? 'one' : 'off');
-  updatePlaybackModeButtons();
-}
-
+async 
 function updateTrackMeta(track) {
   titleDiv.textContent = track?.title || track?.name || 'No track selected';
   artistDiv.textContent = track?.artist || (track ? 'Unknown artist' : 'Choose a folder to start listening');
@@ -1048,57 +1043,10 @@ function saveCurrentPlaybackPosition(force = false) {
   saveQueueState();
 }
 
-function nextTrack() {
-  if (playbackTracks.length === 0) return;
 
-  if (isShuffling) {
-    if (playbackTracks.length === 1) {
-      currentIndex = 0;
-    } else {
-      let nextIndex = currentIndex;
-      while (nextIndex === currentIndex) {
-        nextIndex = Math.floor(Math.random() * playbackTracks.length);
-      }
-      currentIndex = nextIndex;
-    }
-  } else {
-    currentIndex = (currentIndex + 1) % playbackTracks.length;
-  }
-  playTrack(currentIndex, playbackTracks);
-}
 
-function prevTrack() {
-  if (playbackTracks.length === 0) return;
-  currentIndex = (currentIndex - 1 + playbackTracks.length) % playbackTracks.length;
-  playTrack(currentIndex, playbackTracks);
-}
 
-function toggleShuffle() {
-  isShuffling = !isShuffling;
-  updatePlaybackModeButtons();
-  savePlaybackState();
-}
 
-function toggleLoop() {
-  const modes = ['off', 'one', 'all'];
-  loopMode = modes[(modes.indexOf(loopMode) + 1) % modes.length];
-  updatePlaybackModeButtons();
-  savePlaybackState();
-}
-
-function playNextAfterTrackEnd() {
-  if (playbackTracks.length === 0 || loopMode === 'one') return;
-
-  if (isShuffling) {
-    nextTrack();
-    return;
-  }
-
-  const hasNextTrack = currentIndex < playbackTracks.length - 1;
-  if (hasNextTrack || loopMode === 'all') {
-    nextTrack();
-  }
-}
 
 function clearTloadTrackArtwork(track) {
   if (!track || isRadioTrack(track)) return track?.artwork || '';
@@ -1430,7 +1378,7 @@ updateTrackMeta();
 setAlbumArt();
 updatePlayPauseButton();
 updateProgress();
-loadPlaybackState();
+playbackController.loadPlaybackState();
 bindLibraryNavigation();
 updateLibraryDisplay();
 invoke('load_last_music_folder').then(result => buildQueueFromFolderResult(result));
