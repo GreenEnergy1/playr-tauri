@@ -70,26 +70,36 @@
   <div id="queue"></div>
   <div id="fullscreen-player" aria-hidden="true">
     <div id="fullscreen-top-bar">
-      <button id="fullscreen-close" title="Close full screen player" aria-label="Close full screen player">
+      <span class="now-playing-label">NOW PLAYING</span>
+      <button id="fullscreen-close" title="Close Now Playing" aria-label="Close Now Playing">
         <i class="fa-solid fa-compress" aria-hidden="true"></i>
       </button>
     </div>
     <div id="fullscreen-album-art"></div>
-    <div id="fullscreen-meta">
-      <div id="fullscreen-title">No track selected</div>
-      <div id="fullscreen-artist">Choose a folder to start listening</div>
-    </div>
-    <div id="progress-panel">
-      <input id="progress-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Track progress">
-      <div id="progress-time">
-        <span id="current-time">0:00</span>
-        <span id="duration">0:00</span>
-      </div>
-    </div>
-    <div id="fullscreen-controls">
-      <button id="fullscreen-prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
-      <button id="fullscreen-play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-      <button id="fullscreen-next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+    <div id="now-playing-layout">
+      <section id="now-playing-main" aria-label="Now playing">
+        <div id="now-playing-cover" role="img" aria-label="Album artwork"></div>
+        <div id="fullscreen-meta">
+          <div id="fullscreen-title">No track selected</div>
+          <div id="fullscreen-artist">Choose a folder to start listening</div>
+        </div>
+        <div id="progress-panel">
+          <input id="progress-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Track progress">
+          <div id="progress-time">
+            <span id="current-time">0:00</span>
+            <span id="duration">0:00</span>
+          </div>
+        </div>
+        <div id="fullscreen-controls">
+          <button id="fullscreen-prev" title="Previous" aria-label="Previous track"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+          <button id="fullscreen-play-pause" title="Play" aria-label="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <button id="fullscreen-next" title="Next" aria-label="Next track"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+        </div>
+      </section>
+      <aside id="lyrics-panel" aria-label="Song lyrics">
+        <div class="lyrics-heading"><span>LYRICS</span><span id="lyrics-status">Waiting for a track</span></div>
+        <div id="lyrics-content" aria-live="off"><p class="lyrics-empty">Choose a track with a matching .lrc file to follow along.</p></div>
+      </aside>
     </div>
   </div>
   <script src="renderer.js"></script>
