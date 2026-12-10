@@ -2514,9 +2514,10 @@ body {
   overflow: hidden;
 }
 #now-playing-cover {
-  width: min(100%, 430px, 44vh);
-  height: auto;
-  max-height: min(44vh, 430px);
+  width: auto;
+  height: min(100%, 430px, 44vh);
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: 1 / 1;
   flex: none;
   align-self: center;
@@ -2650,8 +2651,10 @@ body {
     height: 100%;
   }
   #now-playing-cover {
-    width: min(58vw, 260px, 34vh);
-    max-height: min(34vh, 260px);
+    width: auto;
+    height: min(100%, 260px, 34vh);
+    max-width: 100%;
+    max-height: 100%;
   }
   #fullscreen-meta { width: min(100%, 340px); height: 56px; min-height: 56px; max-height: 56px; }
   #fullscreen-title { font-size: 1.05rem; }
