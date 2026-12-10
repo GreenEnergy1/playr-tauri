@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# Avoid queuing a full three-platform matrix for every rapid commit.
+concurrency:
+  group: playr-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build on ${{ matrix.platform }}
@@ -73,6 +78,9 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
+
+      - name: Validate frontend JavaScript
+        run: node --check app/renderer.js
 
       - name: Install JavaScript dependencies
         run: npm install
