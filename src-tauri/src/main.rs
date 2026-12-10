@@ -568,14 +568,37 @@ fn folder_artwork(path: &Path) -> Option<Vec<u8>> {
         "album.jpg", "album.jpeg", "album.png",
         "artwork.jpg", "artwork.jpeg", "artwork.png",
     ];
+    let entries = fs::read_dir(directory).ok()?;
+    let mut candidates = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|candidate| candidate.is_file())
+        .collect::<Vec<_>>();
 
-    for preferred in preferred_names {
-        let candidate = directory.join(preferred);
-        if candidate.is_file() {
-            if let Ok(bytes) = fs::read(candidate) {
-                if image::load_from_memory(&bytes).is_ok() {
-                    return Some(bytes);
-                }
+    candidates.sort_by_key(|candidate| {
+        let name = candidate
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        preferred_names
+            .iter()
+            .position(|preferred| *preferred == name)
+            .unwrap_or(usize::MAX)
+    });
+
+    for candidate in candidates {
+        let name = candidate
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        if !preferred_names.iter().any(|preferred| *preferred == name) {
+            continue;
+        }
+        if let Ok(bytes) = fs::read(candidate) {
+            if image::load_from_memory(&bytes).is_ok() {
+                return Some(bytes);
             }
         }
     }
