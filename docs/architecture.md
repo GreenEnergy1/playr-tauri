@@ -1,0 +1,52 @@
+# Playr Tauri Architecture
+
+This document describes the implementation in this repository. It is not a specification for the planned full Rust rewrite.
+
+## Runtime layers
+
+### Frontend — `app/`
+
+- `index.html` defines the player interface.
+- `style.css` provides layout, appearance, and themes.
+- `renderer.js` coordinates interface state, playback interactions, queue management, search, and keyboard shortcuts.
+
+The frontend runs inside the Tauri webview. It is responsible for presenting the music library and managing user-facing playback interactions.
+
+### Native host — `src-tauri/`
+
+- `src/main.rs` is the Rust application entry point and native integration layer.
+- Folder scanning and filesystem operations are handled by Rust-side code.
+- Metadata processing uses the `lofty` crate.
+- Application state is serialized with `serde` and `serde_json`.
+- Native folder selection uses `rfd`.
+- The Tauri configuration defines the app identity, window, asset protocol, content security policy, and bundle targets.
+
+## Main data flow
+
+1. The user selects a music folder through the desktop interface.
+2. The native layer scans the folder and returns library information to the UI.
+3. The frontend displays tracks and metadata, and lets the user search or build a queue.
+4. Playback controls update the current listening session.
+5. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
+
+Exact command names and payload details should be verified against the current source before treating this overview as an API contract.
+
+## Dependencies and build
+
+The JavaScript package provides the Tauri CLI and npm scripts. Rust dependencies are declared in `src-tauri/Cargo.toml`.
+
+- `npm run dev` launches the Tauri development workflow.
+- `npm run build` builds the application.
+- `npm run dist` invokes the configured Tauri build/bundle workflow.
+
+Build requirements vary by operating system. Refer to the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) before setting up a native build environment.
+
+## Security and platform notes
+
+Tauri's asset protocol and content security policy are configured in `src-tauri/tauri.conf.json`. Changes to frontend/native communication, asset access, or CSP should be reviewed carefully and tested with the actual packaged app.
+
+The bundle configuration currently lists MSI and RPM targets. Do not assume every installer format or platform is supported until it is configured and built successfully.
+
+## Evolution
+
+The Electron edition is maintained separately at [playr-electron](https://github.com/GreenEnergy1/playr-electron). The Tauri edition reduces reliance on a bundled Chromium runtime by using the system webview. A complete native Rust rewrite is a possible future direction, not part of this codebase's current architecture.
