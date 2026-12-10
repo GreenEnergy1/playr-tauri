@@ -1,3 +1,5 @@
+import { createThemeController } from './modules/theme.js';
+
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
 const appWindow = tauri.window.getCurrentWindow();
@@ -50,6 +52,12 @@ const prevBtn = document.getElementById('prev');
 const shuffleBtn = document.getElementById('shuffle');
 const loopBtn = document.getElementById('loop');
 const themeToggleBtn = document.getElementById('theme-toggle');
+const themeController = createThemeController({
+  invoke,
+  titlebarIcon: appTitlebarIcon,
+  themeToggleButton: themeToggleBtn,
+  iconUrls: TITLEBAR_ICONS
+});
 const windowMinimizeBtn = document.getElementById('window-minimize');
 const windowMaximizeBtn = document.getElementById('window-maximize');
 const windowCloseBtn = document.getElementById('window-close');
@@ -78,16 +86,6 @@ function escapeHtml(value) {
   }[char]));
 }
 
-function applyTheme(theme) {
-  document.body.dataset.theme = theme;
-  localStorage.setItem('playr-theme', theme);
-  if (appTitlebarIcon) {
-    appTitlebarIcon.src = TITLEBAR_ICONS[theme] || TITLEBAR_ICONS.light;
-  }
-  const nextTheme = theme === 'dark' ? 'light' : 'dark';
-  themeToggleBtn.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
-  themeToggleBtn.title = `Switch to ${nextTheme} theme`;
-}
 
 function setAlbumArt(imageUrl = NO_ART_IMAGE) {
   const value = imageUrl ? `url("${imageUrl}")` : '';
@@ -150,16 +148,6 @@ function searchResultToStation(result) {
   };
 }
 
-async function loadSavedTheme() {
-  const savedTheme = await invoke('load_theme');
-  applyTheme(savedTheme);
-}
-
-async function toggleTheme() {
-  const nextTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-  const savedTheme = await invoke('save_theme', { theme: nextTheme });
-  applyTheme(savedTheme);
-}
 
 function updatePlayPauseButton() {
   const isPlaying = !audio.paused;
@@ -1483,7 +1471,7 @@ miniProgressBar.onchange = () => {
   scrubToProgress(miniProgressBar);
   isScrubbing = false;
 };
-themeToggleBtn.onclick = toggleTheme;
+themeToggleBtn.onclick = themeController.toggleTheme;
 windowMinimizeBtn.onclick = () => appWindow.minimize();
 windowMaximizeBtn.onclick = () => appWindow.toggleMaximize();
 windowCloseBtn.onclick = () => appWindow.close();
@@ -1539,8 +1527,8 @@ window.addEventListener('drop', e => {
   })();
 });
 
-applyTheme(localStorage.getItem('playr-theme') || document.body.dataset.theme || 'light');
-loadSavedTheme();
+themeController.applyTheme(localStorage.getItem('playr-theme') || document.body.dataset.theme || 'light');
+themeController.loadSavedTheme();
 updateTrackMeta();
 setAlbumArt();
 updatePlayPauseButton();
