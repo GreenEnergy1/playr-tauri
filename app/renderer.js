@@ -389,7 +389,7 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-title">Queue</span>
+      
       <div class="queue-actions">
         <span class="queue-count">${trackCount} ${trackCount === 1 ? 'track' : 'tracks'}</span>
         <button id="clear-queue" title="Clear queue" aria-label="Clear queue"${trackCount === 0 ? ' disabled' : ''}>
@@ -522,7 +522,7 @@ function updateFoldersDisplay() {
   const rendered = renderFolderNode(tree, tracks);
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-title">Folders</span>
+      
       <span class="queue-count">${formatTrackCount(tracks.length)}</span>
     </div>
     <div class="folder-tree">
@@ -562,7 +562,7 @@ function updateTracksDisplay() {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-title">Tracks</span>
+      
       <span class="queue-count">${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}</span>
     </div>
     <div class="library-track-list">
@@ -634,7 +634,7 @@ function updateGroupedLibraryDisplay(view) {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-title">${title}</span>
+      
       <span class="queue-count">${groups.length} ${groups.length === 1 ? title.slice(0, -1).toLowerCase() : title.toLowerCase()}</span>
     </div>
     ${groupsHtml}
@@ -707,7 +707,7 @@ function updateRadioDisplay() {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-title">Radio</span>
+      
       <span class="queue-count">${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}</span>
     </div>
     <form id="radio-search-form" class="radio-search-form">
