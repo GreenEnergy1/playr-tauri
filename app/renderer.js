@@ -484,7 +484,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
   const childFolders = Array.from(node.folders.values())
     .sort((a, b) => a.name.localeCompare(b.name));
   const ownTracks = node.tracks
-    .filter(track => visibleTracks.includes(track))
+    .filter(entry => visibleTracks.includes(entry.track))
     .sort((a, b) => a.fileName.localeCompare(b.fileName));
   const visibleChildFolders = childFolders
     .map(folder => renderFolderNode(folder, visibleTracks, depth + 1))
@@ -499,14 +499,14 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
     <span class="folder-node-name">${escapeHtml(node.name || 'Music folder')}</span>
     <span class="folder-node-count">${count}</span>
   </div>`;
-  const filesHtml = ownTracks.map(track => {
+  const filesHtml = ownTracks.map(({ track, fileName }) => {
     const index = visibleTracks.indexOf(track);
     return `<div class="library-track folder-track">
-      <button class="library-track-play" data-index="${index}" title="Play track" aria-label="Play ${escapeHtml(track.title || track.fileName)}">
+      <button class="library-track-play" data-index="${index}" title="Play track" aria-label="Play ${escapeHtml(track.title || fileName)}">
         <span class="folder-file-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
         <span class="folder-file-info">
           <span class="track-title">${escapeHtml(track.title || track.fileName)}</span>
-          <span class="track-artist">${escapeHtml(track.artist || track.album || track.fileName)}</span>
+          <span class="track-artist">${escapeHtml(track.artist || track.album || fileName)}</span>
         </span>
       </button>
       <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.fileName)} to queue" data-index="${index}">
