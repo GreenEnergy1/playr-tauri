@@ -647,14 +647,14 @@ function updateGroupedLibraryDisplay(view) {
   });
   Array.from(document.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => {
-      const scopedTracks = libraryController.getScopedTracks(view, button.getAttribute('data-track-list'));
+      const scopedTracks = libraryController.getScopedTracks(libraryTracks, view, button.getAttribute('data-track-list'));
       playAsQueue(Number(button.getAttribute('data-index')), scopedTracks);
     };
   });
   Array.from(document.getElementsByClassName('library-add')).forEach(button => {
     button.onclick = (event) => {
       event.stopPropagation();
-      const scopedTracks = libraryController.getScopedTracks(view, button.getAttribute('data-track-list'));
+      const scopedTracks = libraryController.getScopedTracks(libraryTracks, view, button.getAttribute('data-track-list'));
       const trackIndex = button.getAttribute('data-index');
       addTracksToQueue(trackIndex === null ? scopedTracks : [scopedTracks[Number(trackIndex)]]);
     };
