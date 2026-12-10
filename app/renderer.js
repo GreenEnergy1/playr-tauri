@@ -162,7 +162,7 @@ async function toggleTheme() {
 function updatePlayPauseButton() {
   const isPlaying = !audio.paused;
   const label = isPlaying ? 'Pause' : 'Play';
-  const icon = `<i class="fa-solid fa-${isPlaying ? 'pause' : 'play'}" aria-hidden="true"></i>`;
+  const icon = `<i class="fi fi-rr-${isPlaying ? 'pause' : 'play'}" aria-hidden="true"></i>`;
 
   [playPauseBtn, fullscreenPlayPauseBtn].forEach(button => {
     button.title = label;
@@ -284,7 +284,7 @@ function updatePlaybackModeButtons() {
 
   loopBtn.title = modeLabels[loopMode];
   loopBtn.setAttribute('aria-label', modeLabels[loopMode]);
-  loopBtn.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+  loopBtn.innerHTML = `<i class="fi fi-rr-repeat" aria-hidden="true"></i>${modeBadges[loopMode]}`;
 }
 
 function savePlaybackState() {
