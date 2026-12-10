@@ -1481,18 +1481,7 @@ body[data-theme="dark"] .library-tab {
   border-color: rgba(255,255,255,0.1);
 }
 
-body[data-theme="dark"] .library-tabs {
-  background: rgba(18, 18, 22, 0.92);
-  border-bottom-color: rgba(255,255,255,0.08);
-}
-
-body[data-theme="dark"] .library-tab.is-active {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: rgba(207,195,159,0.28);
-}
-
-body[data-theme="dark"] .library-group {
+body[data-theme="dark"] body[data-theme="dark"] .library-group {
   border-bottom-color: rgba(255,255,255,0.08);
 }
 
