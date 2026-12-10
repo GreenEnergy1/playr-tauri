@@ -1,6 +1,7 @@
 import { createThemeController } from './modules/theme.js';
 import { createLyricsController } from './modules/lyrics.js';
 import { createPlaybackController } from './modules/playback.js';
+import { createLibraryController } from './modules/library.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -74,8 +75,7 @@ const windowMinimizeBtn = document.getElementById('window-minimize');
 const windowMaximizeBtn = document.getElementById('window-maximize');
 const windowCloseBtn = document.getElementById('window-close');
 let isScrubbing = false;
-let activeLibraryView = 'queue';
-let searchQuery = '';
+const libraryController = createLibraryController();
 let pendingRestoreTime = 0;
 let hasRestoredPosition = false;
 let lastSavedPositionSecond = -1;
@@ -310,29 +310,6 @@ function updateTrackMeta(track) {
     : 'Choose a folder to start listening';
 }
 
-function getFilteredTracks() {
-  if (!searchQuery) return libraryTracks;
-
-  return libraryTracks.filter(track =>
-    (track.title && track.title.toLowerCase().includes(searchQuery)) ||
-    (track.artist && track.artist.toLowerCase().includes(searchQuery)) ||
-    (track.album && track.album.toLowerCase().includes(searchQuery)) ||
-    (track.name && track.name.toLowerCase().includes(searchQuery))
-  );
-}
-
-function groupTracks(tracks, key, fallback) {
-  const groups = new Map();
-
-  tracks.forEach(track => {
-    const label = (track[key] || fallback).trim() || fallback;
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(track);
-  });
-
-  return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-}
-
 function updateLibraryHeading() {
   const labels = {
     queue: 'Queue',
@@ -342,20 +319,20 @@ function updateLibraryHeading() {
     albums: 'Albums',
     radio: 'Radio'
   };
-  const label = labels[activeLibraryView] || 'Library';
+  const label = labels[libraryController.activeView] || 'Library';
   document.getElementById('library-page-title').textContent = label;
-  const count = activeLibraryView === 'queue'
+  const count = libraryController.activeView === 'queue'
     ? formatTrackCount(queue.length)
-    : activeLibraryView === 'radio'
+    : libraryController.activeView === 'radio'
       ? `${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}`
-      : activeLibraryView === 'albums'
-        ? `${groupTracks(getFilteredTracks(), 'album', 'Unknown album').length} albums`
-        : activeLibraryView === 'artists'
-          ? `${groupTracks(getFilteredTracks(), 'artist', 'Unknown artist').length} artists`
-          : formatTrackCount(getFilteredTracks().length);
+      : libraryController.activeView === 'albums'
+        ? `${libraryController.groupTracks(libraryController.getFilteredTracks(libraryTracks), 'album', 'Unknown album').length} albums`
+        : libraryController.activeView === 'artists'
+          ? `${libraryController.groupTracks(libraryController.getFilteredTracks(libraryTracks), 'artist', 'Unknown artist').length} artists`
+          : formatTrackCount(libraryController.getFilteredTracks(libraryTracks).length);
   document.getElementById('library-item-count').textContent = count;
   document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
-    const active = button.dataset.view === activeLibraryView;
+    const active = button.dataset.view === libraryController.activeView;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
@@ -366,7 +343,7 @@ function bindLibraryNavigation() {
   const tabs = Array.from(document.querySelectorAll('.library-nav-item[data-view]'));
   tabs.forEach((button, index) => {
     button.addEventListener('click', () => {
-      activeLibraryView = button.dataset.view;
+      libraryController.setView(button.dataset.view);
       updateLibraryDisplay();
     });
     button.addEventListener('keydown', event => {
@@ -384,12 +361,12 @@ function bindLibraryNavigation() {
   document.getElementById('open-music-folder').addEventListener('click', openMusicFolder);
 }
 
-function updateQueueDisplay(tracks = getFilteredTracks()) {
-  tracks = queue.filter(track => !searchQuery || (
-    (track.title && track.title.toLowerCase().includes(searchQuery)) ||
-    (track.artist && track.artist.toLowerCase().includes(searchQuery)) ||
-    (track.album && track.album.toLowerCase().includes(searchQuery)) ||
-    (track.name && track.name.toLowerCase().includes(searchQuery))
+function updateQueueDisplay(tracks = libraryController.getFilteredTracks(libraryTracks)) {
+  tracks = queue.filter(track => !libraryController.searchQuery || (
+    (track.title && track.title.toLowerCase().includes(libraryController.searchQuery)) ||
+    (track.artist && track.artist.toLowerCase().includes(libraryController.searchQuery)) ||
+    (track.album && track.album.toLowerCase().includes(libraryController.searchQuery)) ||
+    (track.name && track.name.toLowerCase().includes(libraryController.searchQuery))
   ));
   const trackCount = tracks.length;
   const currentTrack = getCurrentTrack();
@@ -541,7 +518,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
 renderFolderNode.nextId = 0;
 
 function updateFoldersDisplay() {
-  const tracks = getFilteredTracks();
+  const tracks = libraryController.getFilteredTracks(libraryTracks);
   renderFolderNode.nextId = 0;
   const tree = buildFolderTree(tracks);
   const rendered = renderFolderNode(tree, tracks);
@@ -568,7 +545,7 @@ function updateFoldersDisplay() {
 }
 
 function updateTracksDisplay() {
-  const tracks = getFilteredTracks();
+  const tracks = libraryController.getFilteredTracks(libraryTracks);
   const currentTrack = getCurrentTrack();
   const tracksHtml = tracks.length
     ? tracks.map((track, i) => {
@@ -608,21 +585,12 @@ function updateTracksDisplay() {
   });
 }
 
-function getFilteredRadioStations() {
-  if (!searchQuery) return radioStations;
-
-  return radioStations.filter(station =>
-    station.name.toLowerCase().includes(searchQuery) ||
-    station.url.toLowerCase().includes(searchQuery)
-  );
-}
-
 function updateGroupedLibraryDisplay(view) {
-  const tracks = getFilteredTracks();
+  const tracks = libraryController.getFilteredTracks(libraryTracks);
   const key = view === 'artists' ? 'artist' : 'album';
   const fallback = view === 'artists' ? 'Unknown artist' : 'Unknown album';
   const title = view === 'artists' ? 'Artists' : 'Albums';
-  const groups = groupTracks(tracks, key, fallback);
+  const groups = libraryController.groupTracks(tracks, key, fallback);
   const currentTrack = getCurrentTrack();
   const groupsHtml = groups.length
     ? groups.map(([label, groupTracks]) => `
@@ -679,14 +647,14 @@ function updateGroupedLibraryDisplay(view) {
   });
   Array.from(document.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => {
-      const scopedTracks = getScopedTracks(view, button.getAttribute('data-track-list'));
+      const scopedTracks = libraryController.getScopedTracks(view, button.getAttribute('data-track-list'));
       playAsQueue(Number(button.getAttribute('data-index')), scopedTracks);
     };
   });
   Array.from(document.getElementsByClassName('library-add')).forEach(button => {
     button.onclick = (event) => {
       event.stopPropagation();
-      const scopedTracks = getScopedTracks(view, button.getAttribute('data-track-list'));
+      const scopedTracks = libraryController.getScopedTracks(view, button.getAttribute('data-track-list'));
       const trackIndex = button.getAttribute('data-index');
       addTracksToQueue(trackIndex === null ? scopedTracks : [scopedTracks[Number(trackIndex)]]);
     };
@@ -694,7 +662,7 @@ function updateGroupedLibraryDisplay(view) {
 }
 
 function updateRadioDisplay() {
-  const stations = getFilteredRadioStations();
+  const stations = libraryController.getFilteredRadioStations(radioStations);
   const currentTrack = getCurrentTrack();
   const activeUrl = isRadioTrack(currentTrack) ? currentTrack.stationUrl : '';
   const resultsHtml = radioSearchResults.length
@@ -810,35 +778,29 @@ function applyRadioThumbnails() {
   });
 }
 
-function getScopedTracks(view, label) {
-  const key = view === 'artists' ? 'artist' : 'album';
-  const fallback = view === 'artists' ? 'Unknown artist' : 'Unknown album';
-  return getFilteredTracks().filter(track => ((track[key] || fallback).trim() || fallback) === label);
-}
-
 function updateLibraryDisplay() {
   updateLibraryHeading();
-  if (activeLibraryView === 'queue') {
+  if (libraryController.activeView === 'queue') {
     updateQueueDisplay();
     return;
   }
 
-  if (activeLibraryView === 'folders') {
+  if (libraryController.activeView === 'folders') {
     updateFoldersDisplay();
     return;
   }
 
-  if (activeLibraryView === 'tracks') {
+  if (libraryController.activeView === 'tracks') {
     updateTracksDisplay();
     return;
   }
 
-  if (activeLibraryView === 'radio') {
+  if (libraryController.activeView === 'radio') {
     updateRadioDisplay();
     return;
   }
 
-  updateGroupedLibraryDisplay(activeLibraryView);
+  updateGroupedLibraryDisplay(libraryController.activeView);
 }
 
 function resetPlaybackState() {
@@ -1421,7 +1383,7 @@ document.addEventListener('keydown', (event) => {
 // --- Search Bar Logic ---
 const searchBar = document.getElementById('search-bar');
 searchBar.addEventListener('input', (e) => {
-  searchQuery = e.target.value.trim().toLowerCase();
+  libraryController.setSearchQuery(e.target.value);
   updateLibraryDisplay();
 });
 
