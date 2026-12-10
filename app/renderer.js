@@ -6,6 +6,7 @@ import { createQueueController } from './modules/queue.js';
 import { buildFolderTree } from './modules/folders.js';
 import { createArtworkController } from './modules/artwork.js';
 import { buildLibraryTracks } from './modules/catalog.js';
+import { createRadioController } from './modules/radio.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -87,10 +88,7 @@ let pendingRestoreTime = 0;
 let hasRestoredPosition = false;
 let lastSavedPositionSecond = -1;
 let appStatusTimeout = null;
-let radioStations = [];
-let radioSearchResults = [];
-let radioSearchFilters = { query: '', country: '', state: '', language: '' };
-let isSearchingRadio = false;
+const radioController = createRadioController({ invoke, onChange: () => updateLibraryDisplay() });
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -127,41 +125,6 @@ function formatTrackCount(count) {
 
 function isRadioTrack(track) {
   return Boolean(track?.isRadio);
-}
-
-function stationToTrack(station) {
-  return {
-    name: station.name,
-    title: station.name,
-    artist: [station.state, station.country].filter(Boolean).join(', ') || station.language || 'Radio stream',
-    album: '',
-    url: station.url,
-    stationUrl: station.url,
-    artwork: station.imageUrl,
-    isRadio: true
-  };
-}
-
-function stationSubtitle(station) {
-  const location = [station.state, station.country || station.countryCode].filter(Boolean).join(', ');
-  const details = [station.language, station.codec, station.bitrate ? `${station.bitrate} kbps` : ''].filter(Boolean).join(' - ');
-  return [location, details].filter(Boolean).join(' - ') || station.url;
-}
-
-function searchResultToStation(result) {
-  return {
-    name: result.name,
-    url: result.url,
-    imageUrl: result.imageUrl || '',
-    country: result.country || '',
-    countryCode: result.countryCode || '',
-    state: result.state || '',
-    language: result.language || '',
-    tags: result.tags || '',
-    codec: result.codec || '',
-    bitrate: result.bitrate || 0,
-    stationUuid: result.stationUuid || ''
-  };
 }
 
 
@@ -300,7 +263,7 @@ function updateLibraryHeading() {
   const count = libraryController.activeView === 'queue'
     ? formatTrackCount(queue.length)
     : libraryController.activeView === 'radio'
-      ? `${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}`
+      ? `${radioController.stations.length} ${radioController.stations.length === 1 ? 'station' : 'stations'}`
       : libraryController.activeView === 'albums'
         ? `${libraryController.groupTracks(libraryController.getFilteredTracks(libraryTracks), 'album', 'Unknown album').length} albums`
         : libraryController.activeView === 'artists'
@@ -615,19 +578,19 @@ function updateGroupedLibraryDisplay(view) {
 }
 
 function updateRadioDisplay() {
-  const stations = libraryController.getFilteredRadioStations(radioStations);
+  const stations = libraryController.getFilteredRadioStations(radioController.stations);
   const currentTrack = getCurrentTrack();
   const activeUrl = isRadioTrack(currentTrack) ? currentTrack.stationUrl : '';
-  const resultsHtml = radioSearchResults.length
-    ? radioSearchResults.map((result, i) => {
-      const isSaved = radioStations.some(station => station.url === result.url);
+  const resultsHtml = radioController.searchResults.length
+    ? radioController.searchResults.map((result, i) => {
+      const isSaved = radioController.stations.some(station => station.url === result.url);
       return `<div class="radio-result">
         <button class="radio-play radio-result-play" data-index="${i}" title="Preview station" aria-label="Preview ${escapeHtml(result.name)}">
           <span class="radio-result-main">
             <span class="radio-thumb" data-image-url="${escapeHtml(result.imageUrl || '')}"></span>
             <span class="track-info">
               <span class="track-title">${escapeHtml(result.name)}</span>
-              <span class="track-artist">${escapeHtml(stationSubtitle(result))}</span>
+              <span class="track-artist">${escapeHtml(radioController.stationSubtitle(result))}</span>
             </span>
           </span>
         </button>
@@ -636,7 +599,7 @@ function updateRadioDisplay() {
         </button>
       </div>`;
     }).join('')
-    : `<div class="queue-empty">${isSearchingRadio ? 'Searching stations...' : 'Search by name, country, state, or language.'}</div>`;
+    : `<div class="queue-empty">${radioController.isSearching ? 'Searching stations...' : 'Search by name, country, state, or language.'}</div>`;
   const stationsHtml = stations.length
     ? stations.map((station, i) => `
       <div class="radio-station${station.url === activeUrl ? ' active' : ''}">
@@ -645,7 +608,7 @@ function updateRadioDisplay() {
             <span class="radio-thumb" data-image-url="${escapeHtml(station.imageUrl || '')}"></span>
             <span class="track-info">
               <span class="track-title">${escapeHtml(station.name)}</span>
-              <span class="track-artist">${escapeHtml(stationSubtitle(station))}</span>
+              <span class="track-artist">${escapeHtml(radioController.stationSubtitle(station))}</span>
             </span>
           </span>
         </button>
@@ -658,11 +621,11 @@ function updateRadioDisplay() {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      <span class="queue-count">${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}</span>
+      <span class="queue-count">${radioController.stations.length} ${radioController.stations.length === 1 ? 'station' : 'stations'}</span>
     </div>
     <div class="radio-section-header">
       <span>Saved Stations</span>
-      <span>${radioStations.length}</span>
+      <span>${radioController.stations.length}</span>
       <button id="radio-add-url" type="button"><i class="fi fi-rr-link" aria-hidden="true"></i> Add by URL</button>
     </div>
     <form id="radio-form" class="radio-form is-collapsed">
@@ -677,13 +640,13 @@ function updateRadioDisplay() {
     </div>
     <div class="radio-section-header">
       <span>Find stations</span>
-      <span>${radioSearchResults.length} found</span>
+      <span>${radioController.searchResults.length} found</span>
     </div>
     <form id="radio-search-form" class="radio-search-form">
-      <input id="radio-search-query" type="search" placeholder="Station name" aria-label="Station name" autocomplete="off" value="${escapeHtml(radioSearchFilters.query)}">
-      <input id="radio-search-country" type="text" placeholder="Country or code" aria-label="Country or country code" autocomplete="off" value="${escapeHtml(radioSearchFilters.country)}">
-      <input id="radio-search-state" type="text" placeholder="State / region" aria-label="State or region" autocomplete="off" value="${escapeHtml(radioSearchFilters.state)}">
-      <input id="radio-search-language" type="text" placeholder="Language" aria-label="Language" autocomplete="off" value="${escapeHtml(radioSearchFilters.language)}">
+      <input id="radio-search-query" type="search" placeholder="Station name" aria-label="Station name" autocomplete="off" value="${escapeHtml(radioController.searchFilters.query)}">
+      <input id="radio-search-country" type="text" placeholder="Country or code" aria-label="Country or country code" autocomplete="off" value="${escapeHtml(radioController.searchFilters.country)}">
+      <input id="radio-search-state" type="text" placeholder="State / region" aria-label="State or region" autocomplete="off" value="${escapeHtml(radioController.searchFilters.state)}">
+      <input id="radio-search-language" type="text" placeholder="Language" aria-label="Language" autocomplete="off" value="${escapeHtml(radioController.searchFilters.language)}">
       <button type="submit" title="Search stations" aria-label="Search stations">
         <i class="fi fi-rr-search" aria-hidden="true"></i>
       </button>
@@ -702,12 +665,12 @@ function updateRadioDisplay() {
   };
   addUrlForm.onsubmit = addRadioStationFromForm;
   Array.from(document.getElementsByClassName('radio-result-play')).forEach(button => {
-    button.onclick = () => playRadioStation(searchResultToStation(radioSearchResults[Number(button.getAttribute('data-index'))]));
+    button.onclick = () => playRadioStation(radioController.searchResultToStation(radioController.searchResults[Number(button.getAttribute('data-index'))]));
   });
   Array.from(document.getElementsByClassName('radio-save-result')).forEach(button => {
     button.onclick = (event) => {
       event.stopPropagation();
-      addRadioStationFromSearchResult(radioSearchResults[Number(button.getAttribute('data-index'))]);
+      addRadioStationFromSearchResult(radioController.searchResults[Number(button.getAttribute('data-index'))]);
     };
   });
   Array.from(document.getElementsByClassName('radio-station-play')).forEach(button => {
@@ -888,10 +851,10 @@ async function playTrack(index, tracks = playbackTracks) {
 
 async function playRadioStation(station) {
   if (!station) return;
-  const savedStationIndex = radioStations.findIndex(item => item.url === station.url);
+  const savedStationIndex = radioController.stations.findIndex(item => item.url === station.url);
   const radioTracks = savedStationIndex >= 0
-    ? radioStations.map(stationToTrack)
-    : [stationToTrack(station)];
+    ? radioController.stations.map(stationToTrack)
+    : [radioController.stationToTrack(station)];
   const stationIndex = savedStationIndex >= 0 ? savedStationIndex : 0;
   playbackTracks = radioTracks;
   currentIndex = stationIndex;
@@ -1023,57 +986,34 @@ async function extractAlbumArt(track) {
 }
 
 async function loadRadioStations() {
-  radioStations = await invoke('load_radio_stations');
-  updateLibraryDisplay();
-}
-
-async function saveRadioStations() {
-  radioStations = await invoke('save_radio_stations', { stations: radioStations });
-  updateLibraryDisplay();
+  await radioController.load();
 }
 
 async function addRadioStationFromForm(event) {
   event.preventDefault();
   const nameInput = document.getElementById('radio-name');
   const urlInput = document.getElementById('radio-url');
-  const name = nameInput.value.trim();
-  const url = urlInput.value.trim();
-
-  if (!name || !url) {
-    showAppStatus('Station name and stream URL are required');
-    return;
+  try {
+    const station = await radioController.addStation({
+      name: nameInput.value,
+      url: urlInput.value
+    });
+    nameInput.value = '';
+    urlInput.value = '';
+    showAppStatus(`Saved ${station.name}`);
+  } catch (error) {
+    showAppStatus(error.message || 'Could not save station');
   }
-
-  if (!/^https?:\/\//i.test(url)) {
-    showAppStatus('Stream URL must start with http:// or https://');
-    return;
-  }
-
-  const existingIndex = radioStations.findIndex(station => station.url === url);
-  if (existingIndex >= 0) {
-    radioStations[existingIndex] = { ...radioStations[existingIndex], name, url };
-  } else {
-    radioStations.push({ name, url });
-  }
-
-  nameInput.value = '';
-  urlInput.value = '';
-  await saveRadioStations();
-  showAppStatus(`Saved ${name}`);
 }
 
 async function addRadioStationFromSearchResult(result) {
   if (!result) return;
-  const station = searchResultToStation(result);
-  const existingIndex = radioStations.findIndex(savedStation => savedStation.url === station.url);
-  if (existingIndex >= 0) {
-    radioStations[existingIndex] = { ...radioStations[existingIndex], ...station };
-  } else {
-    radioStations.push(station);
+  try {
+    const station = await radioController.addSearchResult(result);
+    if (station) showAppStatus(`Saved ${station.name}`);
+  } catch (error) {
+    showAppStatus(error.message || 'Could not save station');
   }
-
-  await saveRadioStations();
-  showAppStatus(`Saved ${station.name}`);
 }
 
 async function searchRadioStationsFromForm(event) {
@@ -1084,44 +1024,31 @@ async function searchRadioStationsFromForm(event) {
     state: document.getElementById('radio-search-state').value.trim(),
     language: document.getElementById('radio-search-language').value.trim()
   };
-  radioSearchFilters = filters;
-
-  if (!filters.query && !filters.country && !filters.state && !filters.language) {
-    showAppStatus('Add at least one search filter');
-    return;
-  }
-
-  isSearchingRadio = true;
-  updateRadioDisplay();
 
   try {
-    radioSearchResults = await invoke('search_radio_stations', { filters });
-    if (radioSearchResults.length === 0) {
-      showAppStatus('No stations found');
-    }
+    const results = await radioController.search(filters);
+    if (results.length === 0) showAppStatus('No stations found');
   } catch (error) {
-    radioSearchResults = [];
-    showAppStatus('Radio search failed');
-    console.error(error);
-  } finally {
-    isSearchingRadio = false;
-    updateRadioDisplay();
+    showAppStatus(error.message === 'Add at least one search filter' ? error.message : 'Radio search failed');
+    if (error.message !== 'Add at least one search filter') console.error(error);
   }
 }
 
 async function removeRadioStation(url) {
-  const station = radioStations.find(station => station.url === url);
-  radioStations = radioStations.filter(station => station.url !== url);
-
-  if (isRadioTrack(getCurrentTrack()) && getCurrentTrack().stationUrl === url) {
-    resetPlaybackState();
-    playbackTracks = [];
-    currentIndex = 0;
+  try {
+    const station = await radioController.removeStation(url);
+    if (isRadioTrack(getCurrentTrack()) && getCurrentTrack().stationUrl === url) {
+      resetPlaybackState();
+      playbackTracks = [];
+      currentIndex = 0;
+    }
+    if (station) showAppStatus(`Removed ${station.name}`);
+  } catch (error) {
+    showAppStatus('Could not remove station');
+    console.error(error);
   }
-
-  await saveRadioStations();
-  if (station) showAppStatus(`Removed ${station.name}`);
 }
+
 
 function openFullscreenPlayer() {
   fullscreenPlayer.classList.add('is-open');
