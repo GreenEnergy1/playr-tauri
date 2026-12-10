@@ -18,7 +18,8 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 - **Library browsing** — search and browse a collapsible folder tree, tracks, artists, and albums.
 - **Queue control** — add tracks, artists, or albums; reorder and remove queued items.
 - **Internet radio** — search stations by name, country, state, or language, and play results or direct stream URLs.
-- **Personal presentation** — light and dark themes, album art, metadata, and fullscreen mode.
+- **Now Playing** — an immersive listening view with prominent artwork, playback controls, progress, and synced lyrics.
+- **Personal presentation** — light and dark themes, artwork, metadata, and a focused desktop interface.
 - **Cross-platform direction** — Linux, Windows, and macOS builds from one codebase, with platform-aware integration rather than a Linux-only application.
 - **Playback shortcuts** — keyboard shortcuts and media keys.
 
@@ -30,6 +31,9 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 - Play, pause, skip, shuffle, and loop tracks.
 - Build and manage a playback queue.
 - Display embedded album artwork as compact thumbnails throughout the library and in the player.
+- Browse artist and album collections with artwork-led group headers.
+- Open an immersive Now Playing view with the current track, artwork, progress, and playback controls.
+- Load adjacent `.lrc` files and highlight the current lyric line in sync with playback; click a lyric line to seek.
 - Load artwork on demand and cache it for the current library session.
 - Restore playback and interface state after restarting.
 - Discover and play internet radio stations.
