@@ -5,7 +5,7 @@
 Playr is designed around the music you already have. Choose a folder, browse your collection, build a queue, and listen. When you want something different, search for radio stations or add a direct stream URL. No accounts, recommendation feeds, or unnecessary interface clutter.
 
 > **Version:** 2.0.1  
-> **Development branch:** `gtk-build`  
+> **Development branch:** `master`  
 > **Status:** In development  
 > **Stack:** Rust, Tauri 2, HTML, CSS, and JavaScript
 
@@ -17,13 +17,13 @@ This repository contains the Tauri edition of Playr. It follows the original Ele
 - Scan a selected folder and its subfolders for supported audio files.
 - Browse tracks, albums, artists, folders, and the current queue.
 - Search your collection by title, artist, album, or filename.
-- View track durations and embedded album artwork.
+- View track durations and artwork from embedded tags, with folder-level `cover.jpg`, `folder.jpg`, `front.jpg`, `album.jpg`, or `artwork.jpg` fallbacks.
 - Add tracks or grouped collections to the queue, then reorder or remove queued tracks.
 
 ### Playback
 - Play, pause, skip, shuffle, and cycle through repeat modes: off, one, and all.
 - Restore the previous library folder, queue, track, and playback position.
-- Use keyboard shortcuts and supported operating-system media controls.
+- Use keyboard shortcuts and native desktop media controls, including Linux MPRIS support on GNOME/KDE, Windows system media controls, and macOS Now Playing integration.
 - Open the immersive Now Playing view, with blurred artwork, prominent cover art, and playback controls.
 
 ### Lyrics
