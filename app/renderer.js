@@ -2,6 +2,7 @@ import { createThemeController } from './modules/theme.js';
 import { createLyricsController } from './modules/lyrics.js';
 import { createPlaybackController } from './modules/playback.js';
 import { createLibraryController } from './modules/library.js';
+import { createQueueController } from './modules/queue.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -76,6 +77,7 @@ const windowMaximizeBtn = document.getElementById('window-maximize');
 const windowCloseBtn = document.getElementById('window-close');
 let isScrubbing = false;
 const libraryController = createLibraryController();
+const queueController = createQueueController();
 let pendingRestoreTime = 0;
 let hasRestoredPosition = false;
 let lastSavedPositionSecond = -1;
@@ -170,7 +172,6 @@ function updatePlayPauseButton() {
   });
 }
 
-async 
 // Handle folder selection and add all audio files to queue
 
 // Helper to extract metadata for a file
@@ -197,7 +198,7 @@ async function buildQueueFromFolderResult(result, autoplay = false, notify = fal
     });
   }
 
-  queue = getRememberedQueue(result.queueTrackPaths);
+  queue = queueController.restore(libraryTracks, result.queueTrackPaths);
   playbackTracks = queue;
   pendingRestoreTime = Number.isFinite(result.currentTime) ? Math.max(0, result.currentTime) : 0;
   hasRestoredPosition = false;
@@ -221,19 +222,6 @@ async function buildQueueFromFolderResult(result, autoplay = false, notify = fal
   setAlbumArt();
   updateLibraryDisplay();
   if (notify) showAppStatus('Library refreshed · no tracks found');
-}
-
-function getRememberedQueue(queueTrackPaths = []) {
-  if (!Array.isArray(queueTrackPaths) || queueTrackPaths.length === 0) {
-    return [...libraryTracks];
-  }
-
-  const tracksByPath = new Map(libraryTracks.filter(track => track.path).map(track => [track.path, track]));
-  const rememberedTracks = queueTrackPaths
-    .map(trackPath => tracksByPath.get(trackPath))
-    .filter(Boolean);
-
-  return rememberedTracks.length > 0 ? rememberedTracks : [...libraryTracks];
 }
 
 async function openMusicFolder() {
@@ -300,7 +288,6 @@ function updatePlaybackModeButtons() {
 }
 
 
-async 
 function updateTrackMeta(track) {
   titleDiv.textContent = track?.title || track?.name || 'No track selected';
   artistDiv.textContent = track?.artist || (track ? 'Unknown artist' : 'Choose a folder to start listening');
@@ -833,10 +820,12 @@ async function clearQueue() {
 async function removeFromQueue(index) {
   if (index < 0 || index >= queue.length) return;
 
-  const removedTrack = queue[index];
   const wasCurrentTrack = playbackTracks === queue && index === currentIndex;
   const wasPlaying = !audio.paused;
-  queue.splice(index, 1);
+  const removal = queueController.removeAt(queue, index);
+  const removedTrack = removal.removedTrack;
+  if (!removedTrack) return;
+  queue = removal.queue;
 
   if (queue.length === 0) {
     if (playbackTracks === queue) {
@@ -897,10 +886,14 @@ function reorderQueue(fromIndex, toIndex) {
   }
 
   const activeTrack = getCurrentTrack();
-  const [movedTrack] = queue.splice(fromIndex, 1);
-  queue.splice(toIndex, 0, movedTrack);
-  if (playbackTracks === queue) {
-    currentIndex = queue.indexOf(activeTrack);
+  const reordered = queueController.reorder(queue, fromIndex, toIndex, playbackTracks === queue ? activeTrack : null);
+  if (!reordered.changed) {
+    clearQueueDragState();
+    return;
+  }
+  queue = reordered.queue;
+  if (playbackTracks === queue || playbackTracks.length > 0 && playbackTracks === queue) {
+    currentIndex = reordered.currentIndex;
   }
   draggedQueueIndex = null;
   saveQueueState();
@@ -947,7 +940,7 @@ async function playRadioStation(station) {
 
 async function playAsQueue(index, tracks) {
   if (!tracks || tracks.length === 0 || index < 0 || index >= tracks.length) return;
-  queue = [...tracks];
+  queue = queueController.append([], tracks);
   playbackTracks = queue;
   saveQueueState();
   await playTrack(index, queue);
@@ -959,7 +952,7 @@ async function addTracksToQueue(tracksToAdd) {
 
   const hadQueue = queue.length > 0;
   const hadActiveTrack = Boolean(getCurrentTrack());
-  queue.push(...tracks);
+  queue = queueController.append(queue, tracks);
 
   if (playbackTracks === queue) {
     if (!hadQueue) currentIndex = 0;
@@ -1323,7 +1316,7 @@ window.addEventListener('drop', e => {
           album
         };
         libraryTracks.push(track);
-        queue.push(track);
+        queue = queueController.append(queue, [track]);
         addedCount += 1;
       }
     }
