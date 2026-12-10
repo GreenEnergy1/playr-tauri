@@ -3026,3 +3026,19 @@ body.now-playing-open #player-container { display: none !important; }
   #library-toolbar { gap: 12px; margin-bottom: 12px; }
   #now-playing-main { grid-template-rows: minmax(0,1fr) 70px 54px 66px; }
 }
+
+.radio-section-header { align-items:center; gap:12px; }
+#radio-add-url {
+  display:inline-flex; align-items:center; gap:7px; margin-left:auto;
+  padding:8px 12px; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface); color:var(--ink); box-shadow:none; font:inherit; font-size:.74rem;
+}
+.radio-form.is-collapsed { display:none; }
+.radio-list { margin-bottom: 22px; }
+.library-group-play > i { color:var(--teal); }
+@media (max-width: 680px) {
+  .radio-search-form { flex-wrap:wrap; }
+  .radio-search-form input { flex:1 1 42%; }
+  .radio-form { flex-wrap:wrap; }
+  .radio-form input { flex:1 1 40%; }
+}

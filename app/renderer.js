@@ -662,9 +662,12 @@ function updateGroupedLibraryDisplay(view) {
 
   applyTrackThumbnails(queueDiv, tracks);
   Array.from(document.getElementsByClassName('library-group-play')).forEach(button => {
+    button.setAttribute('aria-expanded', 'false');
     button.onclick = () => {
-      const scopedTracks = getScopedTracks(view, button.getAttribute('data-track-list'));
-      playAsQueue(Number(button.getAttribute('data-index')), scopedTracks);
+      const group = button.closest('.library-group');
+      const expanded = group.classList.toggle('is-expanded');
+      button.setAttribute('aria-expanded', String(expanded));
+      button.title = expanded ? 'Hide tracks' : `Show tracks in ${button.getAttribute('data-track-list')}`;
     };
   });
   Array.from(document.getElementsByClassName('library-track-play')).forEach(button => {
@@ -727,8 +730,26 @@ function updateRadioDisplay() {
 
   queueDiv.innerHTML = `
     <div class="queue-header">
-      
       <span class="queue-count">${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}</span>
+    </div>
+    <div class="radio-section-header">
+      <span>Saved Stations</span>
+      <span>${radioStations.length}</span>
+      <button id="radio-add-url" type="button"><i class="fi fi-rr-link" aria-hidden="true"></i> Add by URL</button>
+    </div>
+    <form id="radio-form" class="radio-form is-collapsed">
+      <input id="radio-name" type="text" placeholder="Station name" aria-label="Station name" autocomplete="off">
+      <input id="radio-url" type="url" placeholder="https://stream.example/radio" aria-label="Stream URL" autocomplete="off">
+      <button type="submit" title="Add station" aria-label="Add station">
+        <i class="fi fi-rr-plus" aria-hidden="true"></i>
+      </button>
+    </form>
+    <div class="radio-list">
+      ${stationsHtml}
+    </div>
+    <div class="radio-section-header">
+      <span>Find stations</span>
+      <span>${radioSearchResults.length} found</span>
     </div>
     <form id="radio-search-form" class="radio-search-form">
       <input id="radio-search-query" type="search" placeholder="Station name" aria-label="Station name" autocomplete="off" value="${escapeHtml(radioSearchFilters.query)}">
@@ -739,32 +760,19 @@ function updateRadioDisplay() {
         <i class="fi fi-rr-search" aria-hidden="true"></i>
       </button>
     </form>
-    <div class="radio-section-header">
-      <span>Search Results</span>
-      <span>${radioSearchResults.length} found</span>
-    </div>
     <div class="radio-results">
       ${resultsHtml}
-    </div>
-    <div class="radio-section-header">
-      <span>Saved Stations</span>
-      <span>${radioStations.length}</span>
-    </div>
-    <form id="radio-form" class="radio-form">
-      <input id="radio-name" type="text" placeholder="Station name" aria-label="Station name" autocomplete="off">
-      <input id="radio-url" type="url" placeholder="https://stream.example/radio" aria-label="Stream URL" autocomplete="off">
-      <button type="submit" title="Add station" aria-label="Add station">
-        <i class="fi fi-rr-plus" aria-hidden="true"></i>
-      </button>
-    </form>
-    <div class="radio-list">
-      ${stationsHtml}
     </div>
   `;
 
   applyRadioThumbnails();
   document.getElementById('radio-search-form').onsubmit = searchRadioStationsFromForm;
-  document.getElementById('radio-form').onsubmit = addRadioStationFromForm;
+  const addUrlForm = document.getElementById('radio-form');
+  document.getElementById('radio-add-url').onclick = () => {
+    addUrlForm.classList.toggle('is-collapsed');
+    if (!addUrlForm.classList.contains('is-collapsed')) document.getElementById('radio-name').focus();
+  };
+  addUrlForm.onsubmit = addRadioStationFromForm;
   Array.from(document.getElementsByClassName('radio-result-play')).forEach(button => {
     button.onclick = () => playRadioStation(searchResultToStation(radioSearchResults[Number(button.getAttribute('data-index'))]));
   });
