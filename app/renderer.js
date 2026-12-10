@@ -1394,6 +1394,10 @@ function updateProgress() {
     miniProgressBar.value = duration ? currentTime : 0;
   }
 
+  [progressBar, miniProgressBar].forEach(bar => {
+    const percent = duration ? Math.max(0, Math.min(100, (Number(bar.value) / duration) * 100)) : 0;
+    bar.style.background = `linear-gradient(to right, var(--teal) 0%, var(--teal) ${percent}%, #d9dfd9 ${percent}%, #d9dfd9 100%)`;
+  });
   currentTimeLabel.textContent = formatTime(currentTime);
   durationLabel.textContent = formatTime(duration);
   miniCurrentTimeLabel.textContent = currentTimeLabel.textContent;
@@ -1437,6 +1441,7 @@ progressBar.oninput = () => {
   isScrubbing = true;
   currentTimeLabel.textContent = formatTime(Number(progressBar.value));
   miniCurrentTimeLabel.textContent = currentTimeLabel.textContent;
+  progressBar.style.background = `linear-gradient(to right, var(--teal) 0%, var(--teal) ${Number(progressBar.value) / Number(progressBar.max || 100) * 100}%, #d9dfd9 ${Number(progressBar.value) / Number(progressBar.max || 100) * 100}%, #d9dfd9 100%)`;
 };
 progressBar.onchange = () => {
   scrubToProgress(progressBar);
@@ -1446,6 +1451,7 @@ miniProgressBar.oninput = () => {
   isScrubbing = true;
   miniCurrentTimeLabel.textContent = formatTime(Number(miniProgressBar.value));
   currentTimeLabel.textContent = miniCurrentTimeLabel.textContent;
+  miniProgressBar.style.background = `linear-gradient(to right, var(--teal) 0%, var(--teal) ${Number(miniProgressBar.value) / Number(miniProgressBar.max || 100) * 100}%, #d9dfd9 ${Number(miniProgressBar.value) / Number(miniProgressBar.max || 100) * 100}%, #d9dfd9 100%)`;
 };
 miniProgressBar.onchange = () => {
   scrubToProgress(miniProgressBar);
