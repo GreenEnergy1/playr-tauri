@@ -46,6 +46,8 @@ The JavaScript package provides the Tauri CLI and npm scripts. Rust dependencies
 
 Build requirements vary by operating system. Refer to the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) before setting up a native build environment.
 
+
+The configured Tauri PNG bundle icon must be RGBA. `scripts/prepare_icons.py` converts `src-tauri/icons/icon.png` to RGBA before packaging; CI installs Pillow and runs this preparation on all three operating systems. The workflow also runs `node --check app/renderer.js` and cancels superseded builds on the same ref to avoid accumulating redundant matrix runs.
 ## Security and platform notes
 
 Tauri's asset protocol and content security policy are configured in `src-tauri/tauri.conf.json`. Changes to frontend/native communication, asset access, or CSP should be reviewed carefully and tested with the actual packaged app.
