@@ -1,6 +1,6 @@
 {
   "productName": "Playr",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "identifier": "com.minimalist.playr",
   "mainBinaryName": "playr",
   "build": {
@@ -31,6 +31,7 @@
     }
   },
   "bundle": {
+    "publisher": "Kajoza Tech",
     "active": true,
     "targets": "all",
     "category": "Music",
