@@ -8,7 +8,7 @@ This document describes the implementation in this repository. It is not a speci
 
 - `index.html` defines the player interface.
 - `style.css` provides layout, appearance, and themes.
-- `renderer.js` coordinates interface state, playback interactions, queue management, search, and keyboard shortcuts.
+- `renderer.js` coordinates interface state, playback interactions, queue management, search, keyboard shortcuts, and the library views (including a collapsible folder hierarchy).
 
 The frontend runs inside the Tauri webview. It is responsible for presenting the music library and managing user-facing playback interactions.
 
@@ -25,7 +25,7 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 
 1. The user selects a music folder through the desktop interface.
 2. The native layer scans the folder and returns library information to the UI.
-3. The frontend displays tracks and metadata, and lets the user search or build a queue.
+3. The frontend displays tracks and metadata, derives a nested folder browser from each track's relative path, and lets the user search or build a queue.
 4. Playback controls update the current listening session.
 5. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
 
