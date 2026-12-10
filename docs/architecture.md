@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the code that currently exists in this repository's `gtk-build` branch. It is an implementation guide, not a specification for a future native Rust rewrite.
+This document describes the code that currently exists in the repository's `master` branch. It is an implementation guide, not a specification for a future native Rust rewrite.
 
 ## Overview
 
@@ -78,13 +78,13 @@ The renderer is still substantial, but feature logic has been split into focused
 | `catalog.js` | Normalize native scan results into the frontend's track representation. |
 | `radio.js` | Search filters/results, station persistence, validation, and conversion between station records and playable track records. |
 | `shortcuts.js` | Register keyboard shortcuts while avoiding conflicts with editable controls. |
-| `media-session.js` | Publish current media metadata and connect supported OS media actions to playback. |
+| `media-session.js` | Publish browser and native desktop media metadata, playback state, and transport actions. |
 
 Controllers receive dependencies through their factory functions. This keeps most feature behavior testable in isolation and avoids making every module depend directly on global DOM state.
 
 ## Playback model
 
-The actual audio output is handled by the frontend's HTML audio element. The renderer selects a track URL and assigns it to the audio element; the playback controller coordinates transport actions and track selection.
+The actual audio output is handled by the frontend's HTML audio element. The renderer selects a track URL and assigns it to the audio element; the playback controller coordinates transport actions and track selection. The media-session controller publishes metadata and playback state through the browser Media Session API and the native `tauri-plugin-media` integration. On Linux this exposes MPRIS controls to GNOME and other D-Bus desktop environments; the plugin also provides Windows and macOS system media integrations.
 
 For local music, the URL is derived from the scanned file path using Tauri's asset protocol. The Rust host is responsible for finding files and reading metadata, not for decoding the audio stream.
 
@@ -104,6 +104,8 @@ The Rust command `load_track_lyrics` looks beside the selected audio file:
 2. If no `.lrc` file exists, use a same-basename `.txt` file.
 3. Reject files larger than 1 MiB.
 4. Read the file as UTF-8 text.
+
+The artwork command prefers embedded album art, then checks the track's directory for common cover filenames (`cover`, `folder`, `front`, `album`, or `artwork`, in JPEG/PNG formats). Returned images are reduced to 320-pixel thumbnails and cached by the frontend artwork controller. Library thumbnails are hydrated lazily as they approach the visible area.
 
 The frontend lyrics controller parses LRC timestamps and optional offsets. It renders timed lines, highlights the line corresponding to the audio element's current time, and scrolls the active line into view. Selecting a timed lyric line seeks the audio element. Plain-text lyrics are displayed without synchronization. Radio tracks and tracks without a local lyrics file do not display lyrics.
 
@@ -137,7 +139,7 @@ The current `invoke_handler` registers these commands:
 | `search_radio_stations` | Search the Radio Browser directory using the supplied filters. |
 | `get_album_art` | Extract and return embedded artwork for a local track. |
 | `load_track_lyrics` | Read the adjacent LRC or TXT lyrics file. |
-| `update_media_metadata` | Current placeholder command for media metadata integration. |
+| `update_media_metadata` | Legacy compatibility placeholder; active media metadata is published through the native media plugin. |
 | `setup_taskbar_buttons` | Current placeholder command for taskbar-button integration. |
 
 Command payloads use camelCase serialization where configured on the Rust structs. When changing a command, update its frontend invocation and the relevant Rust input/output type together.
