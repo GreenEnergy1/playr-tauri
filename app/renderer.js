@@ -250,7 +250,6 @@ function getRememberedQueue(queueTrackPaths = []) {
 }
 
 async function openMusicFolder() {
-  closeMenu();
   const result = await invoke('select_music_folder');
   await buildQueueFromFolderResult(result, true, true);
 }
@@ -347,7 +346,8 @@ function updateLibraryHeading() {
   document.querySelectorAll('.rail-item[data-view]').forEach(button => {
     const active = button.dataset.view === activeLibraryView;
     button.classList.toggle('is-active', active);
-    button.setAttribute('aria-current', active ? 'page' : 'false');
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
   });
 }
 
