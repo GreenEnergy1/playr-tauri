@@ -1141,7 +1141,7 @@ async function loadTrackLyrics(track) {
     if (lyricsTrackPath !== requestedPath || getCurrentTrack()?.path !== requestedPath) return;
     currentLyrics = parseLrcLyrics(source || '');
     if (!currentLyrics.length) {
-      const plainLines = String(source || '').split(/\\r?\\n/);
+      const plainLines = String(source || '').split(/\r?\n/);
       if (plainLines.some(line => line.trim())) {
         lyricsStatus.textContent = 'Plain text lyrics';
         lyricsContent.innerHTML = plainLines
