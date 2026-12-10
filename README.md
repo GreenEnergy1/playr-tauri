@@ -1,100 +1,124 @@
 # Playr
 
-Playr is a minimalist desktop music player for people who want their music without the noise around it.
+**A minimalist desktop music player for a quieter, more intentional listening experience.**
 
-No feeds. No recommendations. No accounts. No visual clutter. Choose a folder, press play, and let the app get out of the way.
+Playr keeps the focus on your local music library: open a folder, browse your tracks, build a queue, and listen. No feeds, recommendation engine, accounts, or unnecessary interface clutter.
 
-Current version: `2.0.1`
+> **Repository edition:** Tauri-based Playr 2.0.1  
+> **Project status:** In development  
+> **Technology:** Rust, Tauri 2, HTML, CSS, and JavaScript
 
-Playr now uses a Rust/Tauri desktop shell, so it relies on the operating system webview instead of bundling Electron and Chromium with every install.
+This repository contains the Tauri iteration of Playr. It followed the original Electron implementation and is part of the project's ongoing evolution toward a native Rust application. The complete Rust rewrite is a future direction, not the implementation documented here.
 
-## What It Is
+## Why Playr?
 
-Playr is built around a simple idea: your local music library should feel immediate, quiet, and yours.
-
-Open one folder and Playr turns it into a small, focused listening space. It remembers where you left off, keeps your queue intact, restores your theme, and brings you back to the track you were playing. The interface stays intentionally restrained: album art, playback controls, search, and a queue that does exactly what it needs to do.
-
-## Why Playr
-
-- Zero-distraction listening with no ads, feeds, popups, or cloud features
-- Local-first playback from the music folders already on your machine
-- A persistent queue that survives app restarts
-- Fast library browsing by tracks, artists, and albums
-- Searchable internet radio streams with location filters and station images
-- Light and dark themes designed to stay soft in the background
-- Fullscreen mode when you want the music to take over the room
+- **Local-first listening** — play music from folders on your own device.
+- **A persistent listening session** — restore your library folder, queue, current track, playback position, and playback modes.
+- **Library browsing** — search and browse tracks, artists, and albums.
+- **Queue control** — add tracks, artists, or albums; reorder and remove queued items.
+- **Internet radio** — search stations by name, country, state, or language, and play results or direct stream URLs.
+- **Personal presentation** — light and dark themes, album art, metadata, and fullscreen mode.
+- **Playback shortcuts** — keyboard shortcuts and media keys.
 
 ## Features
 
-- Open a local music folder and scan supported audio files
-- Search by title, artist, album, or filename
-- Build a queue from tracks, artists, or albums
-- Search internet radio stations by name, country, state, or language
-- Save and play radio stations from search results or direct stream URLs
-- Drag, reorder, and remove queued tracks
-- Play, pause, skip, shuffle, and loop
-- Show album art and metadata when available
-- Restore the last folder, queue, track, playback position, theme, shuffle, and loop mode
-- Use keyboard shortcuts and media keys
+- Scan a selected folder for supported audio files.
+- Search by title, artist, album, or filename.
+- Play, pause, skip, shuffle, and loop tracks.
+- Build and manage a playback queue.
+- Display available album art and track metadata.
+- Restore playback and interface state after restarting.
+- Discover and play internet radio stations.
 
-## Supported Audio Formats
+## Supported audio formats
 
-Playr scans folders for:
+The folder scanner currently recognizes these extensions:
 
-`aac`, `aiff`, `alac`, `flac`, `m4a`, `mp3`, `ogg`, `opus`, `wav`, `webm`, and `wma`
+`aac`, `aiff`, `alac`, `flac`, `m4a`, `mp3`, `ogg`, `opus`, `wav`, `webm`, and `wma`.
+
+Format recognition does not guarantee that every file will decode or play correctly on every system; playback depends on the runtime and platform support.
 
 ## Requirements
 
-- Node.js
-- Rust and Cargo
-- Tauri CLI is installed via `npm install` and required for development
+- Node.js and npm
+- Rust toolchain and Cargo
+- Tauri 2 CLI (installed through the project's npm dependencies)
+- Platform-specific Tauri build prerequisites
 
-## Getting Started
+See the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/) for native dependencies required by your operating system.
 
-Install dependencies:
+## Getting started
+
+Clone the repository and install JavaScript dependencies:
 
 ```bash
+git clone https://github.com/GreenEnergy1/playr-tauri.git
+cd playr-tauri
 npm install
 ```
 
-Start the app in development:
+Run the desktop app in development mode:
 
 ```bash
 npm run dev
 ```
 
-You can also use the alias:
+The `npm start` command is an alias for the Tauri development command.
 
-```bash
-npm start
-```
-
-Build the app:
+Build the application:
 
 ```bash
 npm run build
 ```
 
-Create a distributable bundle:
+Create platform bundles:
 
 ```bash
 npm run dist
 ```
 
-## Project Structure
+The output and available package formats depend on the host platform and the bundle configuration.
+
+## Architecture
+
+Playr uses a small web-based interface hosted inside a Tauri desktop window. Rust handles native integration and filesystem-oriented work; the frontend handles presentation, playback controls, queue interaction, and user experience.
 
 ```text
-.
-|-- app/
-|   |-- index.html      # App markup
-|   |-- style.css       # Player styling and themes
-|   `-- renderer.js     # UI, queue, playback, and shortcuts
-|-- src-tauri/
-|   |-- src/main.rs     # Rust window host, folder scanning, metadata, and persistence
-|   |-- Cargo.toml      # Rust dependencies
-|   `-- tauri.conf.json # Tauri app and bundle config
-`-- package.json        # Tauri CLI scripts
+playr-tauri/
+├── app/
+│   ├── index.html       # Interface markup
+│   ├── style.css        # Styling and themes
+│   └── renderer.js      # UI, playback, queue, and shortcuts
+├── src-tauri/
+│   ├── src/main.rs      # Native host, scanning, metadata, persistence
+│   ├── Cargo.toml       # Rust dependencies
+│   └── tauri.conf.json  # Window, security, and bundle configuration
+├── package.json          # Development and build scripts
+└── README.md
 ```
+
+More detail is available in [docs/architecture.md](docs/architecture.md).
+
+## Contributing
+
+Contributions, bug reports, documentation improvements, and thoughtful feature proposals are welcome.
+
+Before opening a pull request:
+
+1. Check existing issues and discussions to avoid duplicate work.
+2. Keep changes focused and explain the problem they solve.
+3. Test the affected workflow locally, and note any platform-specific limitations.
+4. Update documentation when behavior, setup, or supported platforms change.
+
+Playr is intentionally minimal. Features should strengthen the listening experience rather than add noise or complexity.
+
+## Project direction
+
+The project has evolved through multiple desktop implementations:
+
+- **Electron:** the original desktop iteration, with Chromium bundled into the app.
+- **Tauri:** the newer iteration, using a Rust native host and the operating system's webview.
+- **Native Rust rewrite:** a future direction under consideration; not represented as complete in this repository.
 
 ## Author
 
@@ -102,4 +126,4 @@ Joel Kajubi
 
 ## License
 
-ISC
+This repository is licensed under the [ISC License](LICENSE).
