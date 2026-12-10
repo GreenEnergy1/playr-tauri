@@ -637,6 +637,7 @@ fn setup_taskbar_buttons() -> bool {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_media::init())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
