@@ -366,16 +366,28 @@ function updateLibraryHeading() {
   document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
     const active = button.dataset.view === activeLibraryView;
     button.classList.toggle('is-active', active);
-    if (active) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
   });
 }
 
 function bindLibraryNavigation() {
-  document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
+  const tabs = Array.from(document.querySelectorAll('.library-nav-item[data-view]'));
+  tabs.forEach((button, index) => {
     button.addEventListener('click', () => {
       activeLibraryView = button.dataset.view;
       updateLibraryDisplay();
+    });
+    button.addEventListener('keydown', event => {
+      let nextIndex = index;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
     });
   });
   document.getElementById('open-music-folder').addEventListener('click', openMusicFolder);
