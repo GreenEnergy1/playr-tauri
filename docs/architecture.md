@@ -19,6 +19,8 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 - Metadata processing uses the `lofty` crate.
 - Embedded artwork is extracted on demand; the `image` crate downsizes supported JPEG/PNG artwork to compact 320-pixel thumbnails before it is sent to the frontend.
 - The frontend caches artwork on each in-memory track record and hydrates visible thumbnails lazily, rather than requesting every cover as soon as a library view opens.
+- The Now Playing view presents the active track, artwork, progress controls, and an adjacent lyrics panel.
+- Timestamped `.lrc` files are read by a bounded native command from beside the audio file; the frontend parses timestamps, applies offsets, highlights the active line, and supports seeking by selecting a lyric.
 - Application state is serialized with `serde` and `serde_json`.
 - Native folder selection uses `rfd`.
 - The Tauri configuration defines the app identity, window, asset protocol, content security policy, and bundle targets.
@@ -29,10 +31,10 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 2. The native layer scans the folder and returns library information to the UI.
 3. The frontend keeps a consistent in-memory track record for the current library session, derives a nested folder browser from each track's relative path, and lets the user search or build a queue.
 4. When a row becomes visible, the frontend requests its embedded artwork once; the native layer returns a downsized image and the frontend reuses it for subsequent views and playback.
-5. Playback controls update the current listening session.
+5. Playback controls update the current listening session; the audio element's clock drives synchronized `.lrc` highlighting.
 6. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
 
-Exact command names and payload details should be verified against the current source before treating this overview as an API contract.
+The `load_track_lyrics` command reads only the sibling `.lrc` file for a selected audio path and rejects files larger than 1 MiB. Exact command names and payload details should be verified against the current source before treating this overview as an API contract.
 
 ## Dependencies and build
 
