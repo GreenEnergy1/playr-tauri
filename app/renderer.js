@@ -211,13 +211,22 @@ const {
 const mediaSessionController = createMediaSessionController({
   mediaSession: navigator.mediaSession,
   MediaMetadata: window.MediaMetadata,
+  invoke,
+  listen: tauri.event.listen,
   actions: {
-    play: togglePlayPause,
-    pause: togglePlayPause,
+    play: () => { if (audio.paused) togglePlayPause(); },
+    pause: () => { if (!audio.paused) togglePlayPause(); },
+    toggle: togglePlayPause,
     previous: prevTrack,
-    next: nextTrack
+    next: nextTrack,
+    seekTo: position => {
+      if (Number.isFinite(position) && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.max(0, Math.min(position, audio.duration));
+      }
+    }
   }
 });
+mediaSessionController.initialize();
 
 function getCurrentTrack() {
   return playbackTracks[currentIndex] || null;
@@ -233,6 +242,13 @@ function updatePlaybackModeButtons() {
     button.setAttribute('aria-pressed', String(playbackController.loopMode !== 'off'));
   });
   audio.loop = playbackController.loopMode === 'one';
+  mediaSessionController.updatePlaybackState({
+    isPlaying: !audio.paused,
+    position: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+    duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+    shuffle: playbackController.isShuffling,
+    loopMode: playbackController.loopMode
+  });
 
   const modeLabels = {
     off: 'Loop off',
@@ -1171,14 +1187,37 @@ windowMinimizeBtn.onclick = () => appWindow.minimize();
 windowMaximizeBtn.onclick = () => appWindow.toggleMaximize();
 windowCloseBtn.onclick = () => appWindow.close();
 window.addEventListener('beforeunload', () => saveCurrentPlaybackPosition(true));
-audio.onplay = updatePlayPauseButton;
+audio.onplay = () => {
+  updatePlayPauseButton();
+  mediaSessionController.updatePlaybackState({
+    isPlaying: true,
+    position: audio.currentTime || 0,
+    duration: audio.duration || 0,
+    shuffle: playbackController.isShuffling,
+    loopMode: playbackController.loopMode
+  });
+};
 audio.onpause = () => {
   updatePlayPauseButton();
+  mediaSessionController.updatePlaybackState({
+    isPlaying: false,
+    position: audio.currentTime || 0,
+    duration: audio.duration || 0,
+    shuffle: playbackController.isShuffling,
+    loopMode: playbackController.loopMode
+  });
   saveCurrentPlaybackPosition(true);
 };
 audio.ontimeupdate = () => {
   updateProgress();
   syncLyricsToPlayback();
+  mediaSessionController.updatePlaybackState({
+    isPlaying: !audio.paused,
+    position: audio.currentTime || 0,
+    duration: audio.duration || 0,
+    shuffle: playbackController.isShuffling,
+    loopMode: playbackController.loopMode
+  });
   saveCurrentPlaybackPosition();
 };
 audio.ondurationchange = updateProgress;
