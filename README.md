@@ -15,7 +15,7 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 
 - **Local-first listening** — play music from folders on your own device.
 - **A persistent listening session** — restore your library folder, queue, current track, playback position, and playback modes.
-- **Library browsing** — search and browse tracks, artists, and albums.
+- **Library browsing** — search and browse a collapsible folder tree, tracks, artists, and albums.
 - **Queue control** — add tracks, artists, or albums; reorder and remove queued items.
 - **Internet radio** — search stations by name, country, state, or language, and play results or direct stream URLs.
 - **Personal presentation** — light and dark themes, album art, metadata, and fullscreen mode.
@@ -25,6 +25,7 @@ This repository contains the Tauri iteration of Playr. It followed the original 
 ## Features
 
 - Scan a selected folder for supported audio files.
+- Browse nested folders and play or queue tracks directly from the folder hierarchy.
 - Search by title, artist, album, or filename.
 - Play, pause, skip, shuffle, and loop tracks.
 - Build and manage a playback queue.
