@@ -49,9 +49,9 @@ const shuffleBtn = document.getElementById('shuffle');
 const loopBtn = document.getElementById('loop');
 const menuToggleBtn = document.getElementById('menu-toggle');
 const menuPanel = document.getElementById('menu-panel');
-const openFolderBtn = document.getElementById('open-folder');
+const openFolderBtn = document.getElementById('rail-open-folder');
 const themeToggleBtn = document.getElementById('theme-toggle');
-const themeToggleLabel = document.getElementById('theme-toggle-label');
+const themeToggleLabel = null;
 const windowMinimizeBtn = document.getElementById('window-minimize');
 const windowMaximizeBtn = document.getElementById('window-maximize');
 const windowCloseBtn = document.getElementById('window-close');
@@ -89,8 +89,8 @@ function applyTheme(theme) {
     appTitlebarIcon.src = TITLEBAR_ICONS[theme] || TITLEBAR_ICONS.light;
   }
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
-  themeToggleLabel.textContent = `${nextTheme[0].toUpperCase()}${nextTheme.slice(1)} Theme`;
   themeToggleBtn.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+  themeToggleBtn.title = `Switch to ${nextTheme} theme`;
 }
 
 function setAlbumArt(imageUrl = NO_ART_IMAGE) {
@@ -355,32 +355,32 @@ function groupTracks(tracks, key, fallback) {
   return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-function getLibraryTabsHtml() {
-  const tabs = [
-    ['queue', 'Queue'],
-    ['folders', 'Folders'],
-    ['tracks', 'Tracks'],
-    ['artists', 'Artists'],
-    ['albums', 'Albums'],
-    ['radio', 'Radio']
-  ];
-
-  return `<div class="library-tabs" role="tablist" aria-label="Library views">
-    ${tabs.map(([view, label]) => `
-      <button class="library-tab${activeLibraryView === view ? ' is-active' : ''}" role="tab" aria-selected="${activeLibraryView === view}" data-view="${view}">
-        ${label}
-      </button>
-    `).join('')}
-  </div>`;
+function updateLibraryHeading() {
+  const labels = {
+    queue: 'Queue',
+    folders: 'Folders',
+    tracks: 'Tracks',
+    artists: 'Artists',
+    albums: 'Albums',
+    radio: 'Radio'
+  };
+  const label = labels[activeLibraryView] || 'Library';
+  document.getElementById('library-page-title').textContent = label;
+  document.querySelectorAll('.rail-item[data-view]').forEach(button => {
+    const active = button.dataset.view === activeLibraryView;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  });
 }
 
-function bindLibraryTabs() {
-  Array.from(document.getElementsByClassName('library-tab')).forEach(button => {
-    button.onclick = () => {
-      activeLibraryView = button.getAttribute('data-view');
+function bindLibraryRail() {
+  document.querySelectorAll('.rail-item[data-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      activeLibraryView = button.dataset.view;
       updateLibraryDisplay();
-    };
+    });
   });
+  document.getElementById('rail-open-folder').addEventListener('click', openMusicFolder);
 }
 
 function updateQueueDisplay(tracks = getFilteredTracks()) {
@@ -410,7 +410,6 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
     : '<div class="queue-empty">Choose a folder or drop audio files here to build your queue.</div>';
 
   queueDiv.innerHTML = `
-    ${getLibraryTabsHtml()}
     <div class="queue-header">
       <span class="queue-title">Queue</span>
       <div class="queue-actions">
@@ -423,7 +422,6 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
     ${tracksHtml}
   `;
 
-  bindLibraryTabs();
   applyTrackThumbnails(queueDiv, queue);
   document.getElementById('clear-queue').onclick = clearQueue;
 
@@ -545,7 +543,6 @@ function updateFoldersDisplay() {
   const tree = buildFolderTree(tracks);
   const rendered = renderFolderNode(tree, tracks);
   queueDiv.innerHTML = `
-    ${getLibraryTabsHtml()}
     <div class="queue-header">
       <span class="queue-title">Folders</span>
       <span class="queue-count">${formatTrackCount(tracks.length)}</span>
@@ -555,7 +552,6 @@ function updateFoldersDisplay() {
     </div>
   `;
 
-  bindLibraryTabs();
   applyTrackThumbnails(queueDiv, tracks);
   Array.from(queueDiv.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => playAsQueue(Number(button.getAttribute('data-index')), tracks);
@@ -587,7 +583,6 @@ function updateTracksDisplay() {
     : '<div class="queue-empty">No tracks found.</div>';
 
   queueDiv.innerHTML = `
-    ${getLibraryTabsHtml()}
     <div class="queue-header">
       <span class="queue-title">Tracks</span>
       <span class="queue-count">${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}</span>
@@ -597,7 +592,6 @@ function updateTracksDisplay() {
     </div>
   `;
 
-  bindLibraryTabs();
   applyTrackThumbnails(queueDiv, tracks);
   Array.from(document.getElementsByClassName('library-track-play')).forEach(button => {
     button.onclick = () => playAsQueue(Number(button.getAttribute('data-index')), tracks);
@@ -661,7 +655,6 @@ function updateGroupedLibraryDisplay(view) {
     : `<div class="queue-empty">No ${title.toLowerCase()} found.</div>`;
 
   queueDiv.innerHTML = `
-    ${getLibraryTabsHtml()}
     <div class="queue-header">
       <span class="queue-title">${title}</span>
       <span class="queue-count">${groups.length} ${groups.length === 1 ? title.slice(0, -1).toLowerCase() : title.toLowerCase()}</span>
@@ -669,7 +662,6 @@ function updateGroupedLibraryDisplay(view) {
     ${groupsHtml}
   `;
 
-  bindLibraryTabs();
   applyTrackThumbnails(queueDiv, tracks);
   Array.from(document.getElementsByClassName('library-group-play')).forEach(button => {
     button.onclick = () => {
@@ -736,7 +728,6 @@ function updateRadioDisplay() {
     : '<div class="queue-empty">Add an internet radio stream URL to start listening.</div>';
 
   queueDiv.innerHTML = `
-    ${getLibraryTabsHtml()}
     <div class="queue-header">
       <span class="queue-title">Radio</span>
       <span class="queue-count">${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}</span>
@@ -773,7 +764,6 @@ function updateRadioDisplay() {
     </div>
   `;
 
-  bindLibraryTabs();
   applyRadioThumbnails();
   document.getElementById('radio-search-form').onsubmit = searchRadioStationsFromForm;
   document.getElementById('radio-form').onsubmit = addRadioStationFromForm;
@@ -814,6 +804,7 @@ function getScopedTracks(view, label) {
 }
 
 function updateLibraryDisplay() {
+  updateLibraryHeading();
   if (activeLibraryView === 'queue') {
     updateQueueDisplay();
     return;
@@ -1186,7 +1177,9 @@ function syncLyricsToPlayback(forceScroll = false) {
     line.classList.toggle('is-active', index === activeLyricIndex);
   });
   if (activeLyricIndex >= 0) {
-    lines[activeLyricIndex]?.scrollIntoView({ behavior: forceScroll ? 'smooth' : 'auto', block: 'center' });
+    const activeLine = lines[activeLyricIndex];
+    const targetTop = activeLine.offsetTop - (lyricsContent.clientHeight - activeLine.offsetHeight) / 2;
+    lyricsContent.scrollTo({ top: Math.max(0, targetTop), behavior: forceScroll ? 'smooth' : 'auto' });
   }
 }
 
@@ -1517,6 +1510,7 @@ setAlbumArt();
 updatePlayPauseButton();
 updateProgress();
 loadPlaybackState();
+bindLibraryRail();
 updateLibraryDisplay();
 invoke('load_last_music_folder').then(result => buildQueueFromFolderResult(result));
 loadRadioStations();
