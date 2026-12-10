@@ -1256,13 +1256,12 @@ window.addEventListener('drop', e => {
     let addedCount = 0;
     for (const file of e.dataTransfer.files) {
       if (file.type.startsWith('audio/')) {
-        const { title, artist, album } = await getTrackMetadata(file);
         const track = {
           name: file.name,
           url: URL.createObjectURL(file),
-          title,
-          artist,
-          album
+          title: file.name,
+          artist: '',
+          album: ''
         };
         libraryTracks.push(track);
         const wasQueuePlayback = playbackTracks === queue;
