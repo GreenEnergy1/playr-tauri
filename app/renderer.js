@@ -37,6 +37,8 @@ const fullscreenArtistDiv = document.getElementById('fullscreen-artist');
 const fullscreenPlayPauseBtn = document.getElementById('fullscreen-play-pause');
 const fullscreenNextBtn = document.getElementById('fullscreen-next');
 const fullscreenPrevBtn = document.getElementById('fullscreen-prev');
+const fullscreenShuffleBtn = document.getElementById('fullscreen-shuffle');
+const fullscreenLoopBtn = document.getElementById('fullscreen-loop');
 const miniProgressBar = document.getElementById('mini-progress-bar');
 const miniCurrentTimeLabel = document.getElementById('mini-current-time');
 const miniDurationLabel = document.getElementById('mini-duration');
@@ -267,8 +269,14 @@ function getCurrentTrack() {
 }
 
 function updatePlaybackModeButtons() {
-  shuffleBtn.classList.toggle('is-active', isShuffling);
-  loopBtn.classList.toggle('is-active', loopMode !== 'off');
+  [shuffleBtn, fullscreenShuffleBtn].forEach(button => {
+    button.classList.toggle('is-active', isShuffling);
+    button.setAttribute('aria-pressed', String(isShuffling));
+  });
+  [loopBtn, fullscreenLoopBtn].forEach(button => {
+    button.classList.toggle('is-active', loopMode !== 'off');
+    button.setAttribute('aria-pressed', String(loopMode !== 'off'));
+  });
   audio.loop = loopMode === 'one';
 
   const modeLabels = {
@@ -282,9 +290,11 @@ function updatePlaybackModeButtons() {
     all: '<span class="loop-mode-indicator">A</span>'
   };
 
-  loopBtn.title = modeLabels[loopMode];
-  loopBtn.setAttribute('aria-label', modeLabels[loopMode]);
-  loopBtn.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+  [loopBtn, fullscreenLoopBtn].forEach(button => {
+    button.title = modeLabels[loopMode];
+    button.setAttribute('aria-label', modeLabels[loopMode]);
+    button.innerHTML = `<i class="fi fi-rr-refresh" aria-hidden="true"></i>${modeBadges[loopMode]}`;
+  });
 }
 
 function savePlaybackState() {
@@ -343,6 +353,16 @@ function updateLibraryHeading() {
   };
   const label = labels[activeLibraryView] || 'Library';
   document.getElementById('library-page-title').textContent = label;
+  const count = activeLibraryView === 'queue'
+    ? formatTrackCount(queue.length)
+    : activeLibraryView === 'radio'
+      ? `${radioStations.length} ${radioStations.length === 1 ? 'station' : 'stations'}`
+      : activeLibraryView === 'albums'
+        ? `${groupTracks(getFilteredTracks(), 'album', 'Unknown album').length} albums`
+        : activeLibraryView === 'artists'
+          ? `${groupTracks(getFilteredTracks(), 'artist', 'Unknown artist').length} artists`
+          : formatTrackCount(getFilteredTracks().length);
+  document.getElementById('library-item-count').textContent = count;
   document.querySelectorAll('.library-nav-item[data-view]').forEach(button => {
     const active = button.dataset.view === activeLibraryView;
     button.classList.toggle('is-active', active);
@@ -608,7 +628,7 @@ function updateGroupedLibraryDisplay(view) {
             <span class="library-group-title">${escapeHtml(label)}</span>
             <span class="library-group-count">${view === 'albums' ? escapeHtml(groupTracks[0].artist || 'Various artists') + ' · ' : ''}${groupTracks.length} ${groupTracks.length === 1 ? 'track' : 'tracks'}</span>
           </span>
-          <i class="fi fi-rr-play" aria-hidden="true"></i>
+          <i class="fi fi-rr-angle-down" aria-hidden="true"></i>
           </button>
           <button class="library-add library-group-add" title="Add to queue" aria-label="Add ${escapeHtml(label)} to queue" data-track-list="${escapeHtml(label)}">
             <i class="fi fi-rr-plus" aria-hidden="true"></i>
@@ -1393,6 +1413,8 @@ nextBtn.onclick = nextTrack;
 prevBtn.onclick = prevTrack;
 fullscreenNextBtn.onclick = nextTrack;
 fullscreenPrevBtn.onclick = prevTrack;
+fullscreenShuffleBtn.onclick = toggleShuffle;
+fullscreenLoopBtn.onclick = toggleLoop;
 shuffleBtn.onclick = toggleShuffle;
 loopBtn.onclick = toggleLoop;
 albumArt.onclick = openFullscreenPlayer;
