@@ -349,6 +349,7 @@ function groupTracks(tracks, key, fallback) {
 function getLibraryTabsHtml() {
   const tabs = [
     ['queue', 'Queue'],
+    ['folders', 'Folders'],
     ['tracks', 'Tracks'],
     ['artists', 'Artists'],
     ['albums', 'Albums'],
@@ -452,6 +453,105 @@ function updateQueueDisplay(tracks = getFilteredTracks()) {
     el.ondragend = () => {
       draggedQueueIndex = null;
       clearQueueDragState();
+    };
+  });
+}
+
+function buildFolderTree(tracks) {
+  const root = { name: '', path: '', folders: new Map(), tracks: [] };
+
+  for (const track of tracks) {
+    const segments = String(track.name || '').replace(/\\\\/g, '/').split('/').filter(Boolean);
+    const fileName = segments.pop() || track.title || 'Untitled track';
+    let node = root;
+    let currentPath = '';
+
+    for (const segment of segments) {
+      currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+      if (!node.folders.has(segment)) {
+        node.folders.set(segment, { name: segment, path: currentPath, folders: new Map(), tracks: [] });
+      }
+      node = node.folders.get(segment);
+    }
+
+    node.tracks.push({ ...track, fileName });
+  }
+
+  return root;
+}
+
+function renderFolderNode(node, visibleTracks, depth = 0) {
+  const childFolders = Array.from(node.folders.values())
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const ownTracks = node.tracks
+    .filter(track => visibleTracks.includes(track))
+    .sort((a, b) => a.fileName.localeCompare(b.fileName));
+  const visibleChildFolders = childFolders
+    .map(folder => renderFolderNode(folder, visibleTracks, depth + 1))
+    .filter(Boolean);
+  const count = ownTracks.length + visibleChildFolders.reduce((sum, html) => sum + Number(html.count || 0), 0);
+
+  if (count === 0) return null;
+
+  const folderId = `folder-${renderFolderNode.nextId++}`;
+  const folderHeader = `<div class="folder-node-heading">
+    <span class="folder-node-icon"><i class="fa-solid fa-folder" aria-hidden="true"></i></span>
+    <span class="folder-node-name">${escapeHtml(node.name || 'Music folder')}</span>
+    <span class="folder-node-count">${count}</span>
+  </div>`;
+  const filesHtml = ownTracks.map(track => {
+    const index = visibleTracks.indexOf(track);
+    return `<div class="library-track folder-track">
+      <button class="library-track-play" data-index="${index}" title="Play track" aria-label="Play ${escapeHtml(track.title || track.fileName)}">
+        <span class="folder-file-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
+        <span class="folder-file-info">
+          <span class="track-title">${escapeHtml(track.title || track.fileName)}</span>
+          <span class="track-artist">${escapeHtml(track.artist || track.album || track.fileName)}</span>
+        </span>
+      </button>
+      <button class="library-add" title="Add to queue" aria-label="Add ${escapeHtml(track.title || track.fileName)} to queue" data-index="${index}">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+      </button>
+    </div>`;
+  }).join('');
+  const nestedHtml = visibleChildFolders.map(item => item.html).join('');
+  return {
+    count,
+    html: `<details class="folder-node" data-folder-id="${folderId}" ${depth < 1 ? 'open' : ''}>
+      <summary>${folderHeader}</summary>
+      <div class="folder-node-content">
+        ${nestedHtml}
+        ${filesHtml}
+      </div>
+    </details>`
+  };
+}
+renderFolderNode.nextId = 0;
+
+function updateFoldersDisplay() {
+  const tracks = getFilteredTracks();
+  renderFolderNode.nextId = 0;
+  const tree = buildFolderTree(tracks);
+  const rendered = renderFolderNode(tree, tracks);
+  queueDiv.innerHTML = `
+    ${getLibraryTabsHtml()}
+    <div class="queue-header">
+      <span class="queue-title">Folders</span>
+      <span class="queue-count">${formatTrackCount(tracks.length)}</span>
+    </div>
+    <div class="folder-tree">
+      ${rendered ? rendered.html : '<div class="queue-empty">No folders or tracks match your search.</div>'}
+    </div>
+  `;
+
+  bindLibraryTabs();
+  Array.from(queueDiv.getElementsByClassName('library-track-play')).forEach(button => {
+    button.onclick = () => playAsQueue(Number(button.getAttribute('data-index')), tracks);
+  });
+  Array.from(queueDiv.getElementsByClassName('library-add')).forEach(button => {
+    button.onclick = (event) => {
+      event.stopPropagation();
+      addTracksToQueue([tracks[Number(button.getAttribute('data-index'))]]);
     };
   });
 }
@@ -699,6 +799,11 @@ function getScopedTracks(view, label) {
 function updateLibraryDisplay() {
   if (activeLibraryView === 'queue') {
     updateQueueDisplay();
+    return;
+  }
+
+  if (activeLibraryView === 'folders') {
+    updateFoldersDisplay();
     return;
   }
 
