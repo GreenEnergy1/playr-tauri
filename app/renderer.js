@@ -474,7 +474,7 @@ function buildFolderTree(tracks) {
       node = node.folders.get(segment);
     }
 
-    node.tracks.push({ ...track, fileName });
+    node.tracks.push({ track, fileName });
   }
 
   return root;
@@ -505,7 +505,7 @@ function renderFolderNode(node, visibleTracks, depth = 0) {
       <button class="library-track-play" data-index="${index}" title="Play track" aria-label="Play ${escapeHtml(track.title || fileName)}">
         <span class="folder-file-icon"><i class="fa-solid fa-music" aria-hidden="true"></i></span>
         <span class="folder-file-info">
-          <span class="track-title">${escapeHtml(track.title || track.fileName)}</span>
+          <span class="track-title">${escapeHtml(track.title || fileName)}</span>
           <span class="track-artist">${escapeHtml(track.artist || track.album || fileName)}</span>
         </span>
       </button>
