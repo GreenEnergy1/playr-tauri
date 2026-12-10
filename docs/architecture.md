@@ -17,6 +17,8 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 - `src/main.rs` is the Rust application entry point and native integration layer.
 - Folder scanning and filesystem operations are handled by Rust-side code.
 - Metadata processing uses the `lofty` crate.
+- Embedded artwork is extracted on demand; the `image` crate downsizes supported JPEG/PNG artwork to compact 320-pixel thumbnails before it is sent to the frontend.
+- The frontend caches artwork on each in-memory track record and hydrates visible thumbnails lazily, rather than requesting every cover as soon as a library view opens.
 - Application state is serialized with `serde` and `serde_json`.
 - Native folder selection uses `rfd`.
 - The Tauri configuration defines the app identity, window, asset protocol, content security policy, and bundle targets.
@@ -25,10 +27,10 @@ The frontend runs inside the Tauri webview. It is responsible for presenting the
 
 1. The user selects a music folder through the desktop interface.
 2. The native layer scans the folder and returns library information to the UI.
-3. The frontend displays tracks and metadata, derives a nested folder browser from each track's relative path, and lets the user search or build a queue.
-4. Playback controls update the current listening session.
-5. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
-
+3. The frontend keeps a consistent in-memory track record for the current library session, derives a nested folder browser from each track's relative path, and lets the user search or build a queue.
+4. When a row becomes visible, the frontend requests its embedded artwork once; the native layer returns a downsized image and the frontend reuses it for subsequent views and playback.
+5. Playback controls update the current listening session.
+6. Persistent state stores the selected folder, queue, track and playback settings so the session can be restored on a later launch.
 Exact command names and payload details should be verified against the current source before treating this overview as an API contract.
 
 ## Dependencies and build
