@@ -532,6 +532,7 @@ body {
   letter-spacing: 0;
 }
 #lyrics-content {
+  position: relative;
   flex: 1;
   overflow-x: hidden;
   overflow-y: auto;
