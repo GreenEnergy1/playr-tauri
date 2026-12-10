@@ -63,6 +63,19 @@ The `gtk-build` development branch is the cross-platform redesign track. Feature
 
 See the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/) for native dependencies required by your operating system.
 
+## Building from source
+
+Before running the Tauri build, normalize the bundle icon to RGBA:
+
+```bash
+python -m pip install Pillow
+python scripts/prepare_icons.py
+npm install
+npm run build
+```
+
+The GitHub Actions workflow performs icon preparation automatically, checks the frontend JavaScript syntax, and builds Linux, Windows, and macOS bundles. New commits on the same branch cancel older in-progress matrix runs so CI does not build every intermediate commit.
+
 ## Getting started
 
 Clone the repository and install JavaScript dependencies:
