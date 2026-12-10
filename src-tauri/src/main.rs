@@ -595,6 +595,28 @@ fn get_album_art(track_path: String) -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+fn load_track_lyrics(track_path: String) -> Result<Option<String>, String> {
+    let audio_path = Path::new(&track_path);
+    if !audio_path.is_file() {
+        return Ok(None);
+    }
+
+    let lyrics_path = audio_path.with_extension("lrc");
+    let metadata = match fs::metadata(&lyrics_path) {
+        Ok(metadata) if metadata.is_file() => metadata,
+        _ => return Ok(None),
+    };
+    const MAX_LYRICS_BYTES: u64 = 1024 * 1024;
+    if metadata.len() > MAX_LYRICS_BYTES {
+        return Err("Lyrics file exceeds the 1 MiB limit".to_string());
+    }
+
+    fs::read_to_string(lyrics_path)
+        .map(Some)
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
 fn update_media_metadata() -> bool {
     true
 }
@@ -627,6 +649,7 @@ fn main() {
             save_radio_stations,
             search_radio_stations,
             get_album_art,
+            load_track_lyrics,
             update_media_metadata,
             setup_taskbar_buttons
         ])
