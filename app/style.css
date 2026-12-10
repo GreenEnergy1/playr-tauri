@@ -524,3 +524,39 @@ button { color: inherit; cursor: pointer; }
   .lyric-line { font-size: 1rem; }
   .lyric-line.is-active { font-size: 1.1rem; }
 }
+
+
+/* Radio has a live-player layout, not a lyrics view or seekable timeline. */
+#fullscreen-player.is-radio #now-playing-layout {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+#fullscreen-player.is-radio #lyrics-panel { display: none; }
+#fullscreen-player.is-radio #now-playing-main {
+  width: min(100%, 620px);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(16px, 3vh, 26px);
+}
+#fullscreen-player.is-radio #now-playing-cover {
+  width: min(52vh, 420px, 72vw);
+}
+#fullscreen-player.is-radio #fullscreen-meta { text-align: center; }
+#fullscreen-player.is-radio #progress-panel { display: none; }
+#fullscreen-player.is-radio #fullscreen-controls { justify-content: center; }
+#fullscreen-player.is-radio #fullscreen-shuffle,
+#fullscreen-player.is-radio #fullscreen-loop { display: none; }
+@media (max-width: 760px) {
+  #fullscreen-player.is-radio #now-playing-main {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  #fullscreen-player.is-radio #now-playing-cover {
+    width: min(58vw, 260px);
+    max-width: 260px;
+  }
+  #fullscreen-player.is-radio #fullscreen-meta { width: 100%; text-align: center; }
+  #fullscreen-player.is-radio #fullscreen-controls { width: auto; }
+}
