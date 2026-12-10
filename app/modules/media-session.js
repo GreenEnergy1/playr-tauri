@@ -21,6 +21,14 @@ export function createMediaSessionController({
   let unlistenNativeEvents = null;
   let lastNativePosition = -Infinity;
   let lastNativeStatus = '';
+  let currentTrack = null;
+  let currentPlaybackState = {
+    isPlaying: false,
+    position: 0,
+    duration: 0,
+    shuffle: false,
+    loopMode: 'off'
+  };
 
   const browserSupported = Boolean(mediaSession && typeof MediaMetadata === 'function');
 
@@ -100,6 +108,8 @@ export function createMediaSessionController({
       }
 
       nativeReady = true;
+      update(currentTrack);
+      updatePlaybackState(currentPlaybackState);
       return true;
     } catch (error) {
       // Native media integration is optional; browser Media Session remains available.
@@ -109,6 +119,7 @@ export function createMediaSessionController({
   }
 
   function update(track) {
+    currentTrack = track || null;
     if (browserSupported) {
       mediaSession.metadata = new MediaMetadata({
         title: track?.title || track?.name || 'Playr',
@@ -148,6 +159,7 @@ export function createMediaSessionController({
     shuffle = false,
     loopMode = 'off'
   } = {}) {
+    currentPlaybackState = { isPlaying, position, duration, shuffle, loopMode };
     const status = isPlaying ? PLAYBACK_STATUS.playing : PLAYBACK_STATUS.paused;
 
     if (browserSupported) {
