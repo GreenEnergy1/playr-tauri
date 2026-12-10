@@ -5,6 +5,7 @@ import { createLibraryController } from './modules/library.js';
 import { createQueueController } from './modules/queue.js';
 import { buildFolderTree } from './modules/folders.js';
 import { createArtworkController } from './modules/artwork.js';
+import { buildLibraryTracks } from './modules/catalog.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -178,29 +179,13 @@ function updatePlayPauseButton() {
 
 // Handle folder selection and add all audio files to queue
 
-// Helper to extract metadata for a file
-async function getTrackMetadata(file) {
-  return { title: file.name, artist: '', album: '' };
-}
-
 async function buildQueueFromFolderResult(result, autoplay = false, notify = false) {
   if (!result || result.canceled) return;
 
-  libraryTracks = [];
+  libraryTracks = buildLibraryTracks(result.files, toAudioUrl);
   queue = [];
   playbackTracks = queue;
   currentIndex = 0;
-
-  for (const file of result.files) {
-    libraryTracks.push({
-      name: file.name,
-      path: file.path,
-      url: toAudioUrl(file.path),
-      title: file.title || file.name,
-      artist: file.artist || '',
-      album: file.album || ''
-    });
-  }
 
   queue = queueController.restore(libraryTracks, result.queueTrackPaths);
   playbackTracks = queue;
