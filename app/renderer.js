@@ -255,6 +255,10 @@ function updatePlaybackModeButtons() {
 
 function updateTrackMeta(track) {
   mediaSessionController.update(track);
+  const isRadio = isRadioTrack(track);
+  fullscreenPlayer.classList.toggle('is-radio', isRadio);
+  const nowPlayingLabel = fullscreenPlayer.querySelector('.now-playing-label');
+  if (nowPlayingLabel) nowPlayingLabel.textContent = isRadio ? 'LIVE RADIO' : 'NOW PLAYING';
   titleDiv.textContent = track?.title || track?.name || 'No track selected';
   artistDiv.textContent = track?.artist || (track ? 'Unknown artist' : 'Choose a folder to start listening');
   fullscreenTitleDiv.textContent = titleDiv.textContent;
