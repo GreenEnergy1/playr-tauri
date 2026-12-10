@@ -7,6 +7,8 @@ import { buildFolderTree } from './modules/folders.js';
 import { createArtworkController } from './modules/artwork.js';
 import { buildLibraryTracks } from './modules/catalog.js';
 import { createRadioController } from './modules/radio.js';
+import { bindKeyboardShortcuts } from './modules/shortcuts.js';
+import { createMediaSessionController } from './modules/media-session.js';
 
 const tauri = window.__TAURI__;
 const invoke = (command, args = {}) => tauri.core.invoke(command, args);
@@ -206,6 +208,17 @@ const {
   playNextAfterTrackEnd
 } = playbackController;
 
+const mediaSessionController = createMediaSessionController({
+  mediaSession: navigator.mediaSession,
+  MediaMetadata: window.MediaMetadata,
+  actions: {
+    play: togglePlayPause,
+    pause: togglePlayPause,
+    previous: prevTrack,
+    next: nextTrack
+  }
+});
+
 function getCurrentTrack() {
   return playbackTracks[currentIndex] || null;
 }
@@ -241,6 +254,7 @@ function updatePlaybackModeButtons() {
 
 
 function updateTrackMeta(track) {
+  mediaSessionController.update(track);
   titleDiv.textContent = track?.title || track?.name || 'No track selected';
   artistDiv.textContent = track?.artist || (track ? 'Unknown artist' : 'Choose a folder to start listening');
   fullscreenTitleDiv.textContent = titleDiv.textContent;
@@ -983,6 +997,7 @@ async function extractAlbumArt(track) {
   }
   const artwork = await loadTrackArtwork(track);
   setAlbumArt(artwork || NO_ART_IMAGE);
+  if (getCurrentTrack() === track) mediaSessionController.update(track);
 }
 
 async function loadRadioStations() {
@@ -1212,43 +1227,18 @@ updatePlayPauseButton();
 updateProgress();
 playbackController.loadPlaybackState();
 bindLibraryNavigation();
+bindKeyboardShortcuts({
+  document,
+  togglePlayPause,
+  nextTrack,
+  prevTrack,
+  toggleShuffle,
+  toggleLoop,
+  focusSearch: () => document.getElementById('search-bar').focus()
+});
 updateLibraryDisplay();
 invoke('load_last_music_folder').then(result => buildQueueFromFolderResult(result));
 loadRadioStations();
-
-// --- Keyboard Shortcuts ---
-document.addEventListener('keydown', (event) => {
-  // Space or MediaPlayPause: Play/Pause
-  if ((event.code === 'Space' || event.code === 'MediaPlayPause') && !event.target.matches('input, textarea')) {
-    event.preventDefault();
-    togglePlayPause();
-  }
-  // Next track
-  if ((event.ctrlKey && event.key === 'ArrowRight') || event.code === 'MediaTrackNext') {
-    event.preventDefault();
-    nextTrack();
-  }
-  // Previous track
-  if ((event.ctrlKey && event.key === 'ArrowLeft') || event.code === 'MediaTrackPrevious') {
-    event.preventDefault();
-    prevTrack();
-  }
-  // Shuffle
-  if (event.ctrlKey && event.key.toLowerCase() === 's') {
-    event.preventDefault();
-    toggleShuffle();
-  }
-  // Loop
-  if (event.ctrlKey && event.key.toLowerCase() === 'l') {
-    event.preventDefault();
-    toggleLoop();
-  }
-  // Focus search bar
-  if (event.ctrlKey && event.key.toLowerCase() === 'f') {
-    event.preventDefault();
-    document.getElementById('search-bar').focus();
-  }
-});
 
 // --- Search Bar Logic ---
 const searchBar = document.getElementById('search-bar');
@@ -1256,29 +1246,5 @@ searchBar.addEventListener('input', (e) => {
   libraryController.setSearchQuery(e.target.value);
   updateLibraryDisplay();
 });
-
-// --- Media Session API for OS Mini Player ---
-if ('mediaSession' in navigator) {
-  navigator.mediaSession.metadata = new window.MediaMetadata({
-    title: 'Playr',
-    artist: '',
-    album: '',
-    artwork: []
-  });
-  
-  const updateMediaSession = (track) => {
-    if (!track) return;
-    navigator.mediaSession.metadata.title = track.title || track.name || 'Playr';
-    navigator.mediaSession.metadata.artist = track.artist || '';
-    if (track.artwork) {
-      navigator.mediaSession.metadata.artwork = [{ src: track.artwork, sizes: '512x512', type: 'image/png' }];
-    }
-  };
-  
-  navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
-  navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
-  navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
-  navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
-}
 
 invoke('setup_taskbar_buttons').catch(console.error);
