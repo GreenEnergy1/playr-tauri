@@ -47,16 +47,10 @@ const nextBtn = document.getElementById('next');
 const prevBtn = document.getElementById('prev');
 const shuffleBtn = document.getElementById('shuffle');
 const loopBtn = document.getElementById('loop');
-const menuToggleBtn = document.getElementById('menu-toggle');
-const menuPanel = document.getElementById('menu-panel');
-const openFolderBtn = document.getElementById('rail-open-folder');
 const themeToggleBtn = document.getElementById('theme-toggle');
-const themeToggleLabel = null;
 const windowMinimizeBtn = document.getElementById('window-minimize');
 const windowMaximizeBtn = document.getElementById('window-maximize');
 const windowCloseBtn = document.getElementById('window-close');
-// Open folder dialog when button is clicked
-openFolderBtn.onclick = openMusicFolder;
 let isScrubbing = false;
 let activeLibraryView = 'queue';
 let searchQuery = '';
@@ -163,22 +157,6 @@ async function toggleTheme() {
   const nextTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
   const savedTheme = await invoke('save_theme', { theme: nextTheme });
   applyTheme(savedTheme);
-  closeMenu();
-}
-
-function setMenuOpen(isOpen) {
-  menuPanel.classList.toggle('is-open', isOpen);
-  menuPanel.setAttribute('aria-hidden', String(!isOpen));
-  menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
-  menuToggleBtn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
-}
-
-function toggleMenu() {
-  setMenuOpen(!menuPanel.classList.contains('is-open'));
-}
-
-function closeMenu() {
-  setMenuOpen(false);
 }
 
 function updatePlayPauseButton() {
@@ -1441,16 +1419,10 @@ miniProgressBar.onchange = () => {
   scrubToProgress(miniProgressBar);
   isScrubbing = false;
 };
-menuToggleBtn.onclick = (event) => {
-  event.stopPropagation();
-  toggleMenu();
-};
 themeToggleBtn.onclick = toggleTheme;
 windowMinimizeBtn.onclick = () => appWindow.minimize();
 windowMaximizeBtn.onclick = () => appWindow.toggleMaximize();
 windowCloseBtn.onclick = () => appWindow.close();
-menuPanel.onclick = (event) => event.stopPropagation();
-window.addEventListener('click', closeMenu);
 window.addEventListener('beforeunload', () => saveCurrentPlaybackPosition(true));
 audio.onplay = updatePlayPauseButton;
 audio.onpause = () => {
