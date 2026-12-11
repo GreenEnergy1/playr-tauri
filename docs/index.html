@@ -3,108 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131b">
-  <meta name="description" content="Playr is a focused desktop music player for your local library, with internet radio, synchronized lyrics, album artwork and native media controls.">
+  <meta name="theme-color" content="#f5f5f1">
+  <meta name="description" content="Playr is a desktop music player for your local music library, with internet radio, synchronized lyrics, album artwork and native media controls.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Playr — Your music, uninterrupted">
-  <meta property="og:description" content="A desktop music player built around the music you already have.">
+  <meta property="og:title" content="Playr — Desktop music player">
+  <meta property="og:description" content="Your music library, radio, lyrics and playback in one focused desktop player.">
   <meta property="og:image" content="https://raw.githubusercontent.com/GreenEnergy1/playr-tauri/master/app/assets/icon.png">
-  <title>Playr — Your music, uninterrupted</title>
+  <title>Playr — Desktop music player</title>
   <link rel="icon" type="image/png" href="../app/assets/icon.png">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-    :root{color-scheme:dark;--bg:#10131b;--panel:#171c27;--panel2:#1d2431;--text:#f3f5fb;--muted:#9aa5b8;--line:#2a3343;--accent:#8da7ff;--accent2:#b8c7ff;--green:#a9e6c0;--max:1160px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff10}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em;font-size:20px}.brand img{width:34px;height:34px;border-radius:10px}.nav{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:13px;font-weight:700}.nav a:hover{color:var(--text)}.nav .nav-cta{color:var(--text);border:1px solid var(--line);padding:9px 15px;border-radius:999px}.hero{padding:94px 0 76px;display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:56px}.eyebrow,.kicker{font:500 11px 'DM Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(48px,6.2vw,78px);line-height:1.02;letter-spacing:-.075em;margin:22px 0 22px;max-width:620px}h1 span{color:var(--accent)}.lead{font-size:17px;color:var(--muted);max-width:510px;line-height:1.8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 19px;border-radius:12px;font-size:13px;font-weight:800;transition:.2s}.btn-primary{background:var(--accent);color:#11182b}.btn-primary:hover{background:var(--accent2);transform:translateY(-2px)}.btn-secondary{border:1px solid var(--line);color:var(--text)}.btn-secondary:hover{background:var(--panel)}.meta{font:11px 'DM Mono',monospace;color:#778398}.visual{position:relative;padding:14px;border:1px solid #ffffff14;background:linear-gradient(145deg,#202a3b,#141923 70%);border-radius:24px;box-shadow:0 35px 100px #0008;transform:rotate(1deg)}.app{overflow:hidden;border:1px solid #ffffff12;border-radius:15px;background:#111722;min-height:410px}.app-top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #ffffff10;color:#9ca9bd;font-size:10px}.dots{display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:#4c5668}.app-body{display:grid;grid-template-columns:118px 1fr;min-height:360px}.sidebar{padding:20px 12px;border-right:1px solid #ffffff10}.side-label{font:9px 'DM Mono',monospace;color:#67748a;margin:0 0 13px 8px}.side-item{padding:9px 8px;margin:3px 0;border-radius:7px;color:#9ca9bd;font-size:10px}.side-item.active{background:#829cff20;color:#b8c7ff}.side-item b{margin-right:7px;font-size:12px}.main{padding:23px 22px}.main-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.main-head strong{font-size:15px}.main-head small{font:9px 'DM Mono',monospace;color:#7f8ca2}.track{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;color:#c6ccda;font-size:10px}.track.active{background:#819cff18}.cover{width:34px;height:34px;border-radius:6px;background:linear-gradient(135deg,#9d83c8,#405b8c 55%,#d8a879)}.cover.c2{background:linear-gradient(135deg,#df9e86,#704d75)}.cover.c3{background:linear-gradient(135deg,#6aa89c,#344e76)}.track small{display:block;color:#7f8ca2;font-size:9px}.duration{color:#7f8ca2;font:9px 'DM Mono',monospace}.now{margin-top:17px;padding:12px;background:#1d2635;border:1px solid #ffffff10;border-radius:10px;display:flex;align-items:center;gap:12px}.now .cover{width:42px;height:42px}.now-info{flex:1;font-size:10px}.now-info small{display:block;color:#8c9ab0}.play{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#91a9ff;color:#101827;font-size:11px}.section{padding:82px 0;border-top:1px solid #ffffff10}.section-head{max-width:620px;margin-bottom:36px}.section h2{font-size:clamp(32px,4vw,46px);letter-spacing:-.06em;line-height:1.1;margin:12px 0}.section-head p{color:var(--muted);font-size:15px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#171d29,#131822)}.feature-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#91a9ff18;color:var(--accent);font-size:17px;margin-bottom:20px}.feature h3{font-size:16px;margin:0 0 8px}.feature p{font-size:13px;color:var(--muted);margin:0;line-height:1.8}.split{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}.quote{font-size:clamp(27px,3.5vw,40px);font-weight:700;letter-spacing:-.06em;line-height:1.2}.quote span{color:var(--accent)}.checklist{list-style:none;padding:0;margin:24px 0}.checklist li{padding:11px 0;border-bottom:1px solid #ffffff10;color:#b7c1d1;font-size:13px}.checklist li:before{content:'✓';color:var(--green);margin-right:12px}.lyric-card{border:1px solid var(--line);background:linear-gradient(145deg,#1c2535,#141a25);padding:32px;border-radius:18px;text-align:center}.lyric-card .album{width:112px;height:112px;border-radius:14px;margin:0 auto 22px;background:linear-gradient(135deg,#d5a17e,#7e618d 48%,#293d68);box-shadow:0 12px 30px #0005}.lyric-card .song{font-size:15px;font-weight:800}.lyric-card .artist{font-size:11px;color:var(--muted)}.lyrics{margin-top:26px;font-size:15px;line-height:2.1;color:#77869d}.lyrics strong{display:block;color:#dce4ff;font-size:18px}.platforms{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.platform{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:#c1cada;font:10px 'DM Mono',monospace}.download{background:linear-gradient(130deg,#1b2639,#171b28 65%);border:1px solid #ffffff16;border-radius:22px;padding:44px;display:flex;align-items:center;justify-content:space-between;gap:24px}.download h2{margin:8px 0;font-size:34px;letter-spacing:-.06em}.download p{margin:0;color:var(--muted);font-size:13px}.download-actions{display:flex;gap:10px;flex-wrap:wrap}.footer{padding:34px 0 46px;display:flex;align-items:center;justify-content:space-between;color:#778398;font-size:11px}.footer-links{display:flex;gap:20px}.footer a:hover{color:var(--text)}.note{font-size:11px;color:#7f8ca2;margin-top:14px}.mobile-menu{display:none}
-    @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:70px;gap:40px}.visual{max-width:650px;width:100%;margin:auto}.features{grid-template-columns:repeat(2,1fr)}.split{gap:28px}.download{align-items:flex-start;flex-direction:column}}@media(max-width:600px){.wrap{width:min(100% - 30px,var(--max))}.topbar{height:66px}.nav{gap:14px;font-size:11px}.nav a:not(.nav-cta){display:none}.hero{padding:58px 0 55px}h1{font-size:52px}.lead{font-size:15px}.visual{padding:8px;border-radius:17px}.app-body{grid-template-columns:88px 1fr}.sidebar{padding:15px 7px}.main{padding:16px 11px}.track{gap:7px;padding:8px 3px}.cover{width:29px;height:29px}.app{min-height:380px}.features{grid-template-columns:1fr}.section{padding:60px 0}.split{grid-template-columns:1fr}.download{padding:27px}.download h2{font-size:29px}.footer{align-items:flex-start;gap:18px;flex-direction:column}.footer-links{flex-wrap:wrap}.actions .btn{flex:1}.meta{line-height:1.8}}
+    @font-face{font-family:Comfortaa;src:url('../app/fonts/comfortaa-variable.woff2') format('woff2');font-weight:300 700;font-display:swap}
+    :root{color-scheme:light;--bg:#f5f5f1;--surface:#fff;--surface-alt:#eeeee8;--ink:#242822;--muted:#777d75;--line:#dedfd8;--teal:#668d80;--teal-soft:#e4ede8;--shadow:0 24px 70px #262b2418}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px Comfortaa,'Segoe UI',sans-serif;line-height:1.65}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1160px,calc(100% - 44px));margin:auto}
+    .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;letter-spacing:-.06em}.brand img{width:31px;height:31px;object-fit:contain}.nav{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:11px;font-weight:700}.nav a:hover{color:var(--ink)}.nav .source{padding:9px 14px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+    .hero{padding:90px 0 84px}.hero-copy{max-width:760px;margin:0 auto 42px;text-align:center}.eyebrow,.kicker{color:var(--teal);font-size:10px;font-weight:700;letter-spacing:.15em}.hero h1{margin:17px 0 15px;font-size:clamp(42px,6vw,68px);line-height:1.1;letter-spacing:-.085em}.hero p{max-width:620px;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.9}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:25px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 17px;border-radius:7px;font-size:11px;font-weight:700;transition:.2s}.primary{background:var(--teal);color:#fff}.primary:hover{filter:brightness(.92);transform:translateY(-2px)}.secondary{border:1px solid var(--line);background:var(--surface);color:var(--ink)}.secondary:hover{background:var(--surface-alt)}.availability{margin-top:15px;color:var(--muted);font-size:9px;letter-spacing:.12em}
+    .window{max-width:1000px;margin:auto;padding:10px;border:1px solid #d8d9d2;border-radius:12px;background:#e9eae4;box-shadow:var(--shadow)}.app{overflow:hidden;border:1px solid #dedfd8;border-radius:6px;background:#f5f5f1}.titlebar{height:29px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#eeeee8;color:#777d75;font-size:9px}.titlebar img{width:14px;height:14px}.window-dots{margin-left:auto;letter-spacing:4px}.app-content{display:grid;grid-template-rows:auto auto minmax(220px,1fr) 72px;min-height:400px;padding:23px 28px 0}.app-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.app-heading small{color:#777d75;font-size:8px;letter-spacing:.12em}.app-heading h3{margin:3px 0 0;font-size:18px;letter-spacing:-.05em}.toolbar{display:flex;align-items:center;gap:8px}.search{width:190px;padding:8px 10px;border:1px solid #dedfd8;border-radius:5px;background:#fff;color:#8a9088;font-size:9px}.add-folder{padding:8px 10px;border:0;border-radius:5px;background:#668d80;color:#fff;font-size:9px}.tabs{display:flex;gap:5px;margin-top:20px;padding-bottom:11px;border-bottom:1px solid #dedfd8}.tab{padding:8px 12px;border-radius:5px;color:#777d75;font-size:9px;font-weight:700}.tab.active{background:#e4ede8;color:#242822}.list{padding:9px 0 15px}.track{display:grid;grid-template-columns:34px minmax(0,1fr) 50px;align-items:center;gap:11px;padding:7px 9px;border-bottom:1px solid #e4e5df}.track.selected{background:#e4ede8;border-radius:5px}.cover{width:34px;height:34px;border-radius:4px;background:linear-gradient(140deg,#d0a17e,#79617e 52%,#344d69)}.cover.two{background:linear-gradient(140deg,#d8b48d,#6e927f)}.cover.three{background:linear-gradient(140deg,#a4b4a0,#4c6575)}.cover.four{background:linear-gradient(140deg,#c28d8b,#594d70)}.track strong{display:block;overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.track small{display:block;margin-top:3px;color:#777d75;font-size:8px}.track time{color:#777d75;text-align:right;font-size:8px}.player{display:grid;grid-template-columns:42px 160px minmax(90px,1fr) auto;align-items:center;gap:12px;margin:0 -28px;padding:10px 28px;border-top:1px solid #dedfd8;background:#fff}.player-art{width:40px;height:40px;border-radius:4px;background:linear-gradient(140deg,#d0a17e,#79617e 52%,#344d69)}.player-info strong{display:block;font-size:9px}.player-info small{display:block;margin-top:3px;color:#777d75;font-size:8px}.progress{height:3px;border-radius:5px;background:#e1e3dc}.progress span{display:block;width:42%;height:100%;border-radius:5px;background:#668d80}.controls{display:flex;align-items:center;gap:12px;color:#777d75;font-size:12px}.controls b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#668d80;color:white;font-size:10px}
+    .section{padding:76px 0;border-top:1px solid var(--line)}.section-head{max-width:620px;margin-bottom:30px}.section h2{margin:10px 0;font-size:clamp(29px,4vw,42px);line-height:1.2;letter-spacing:-.07em}.section-head p{color:var(--muted);font-size:13px;line-height:1.9}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature{padding:22px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.feature-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:17px;border-radius:6px;background:var(--teal-soft);color:var(--teal);font-size:16px}.feature h3{margin:0 0 7px;font-size:13px}.feature p{margin:0;color:var(--muted);font-size:11px;line-height:1.9}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}.statement{font-size:clamp(26px,3.5vw,38px);font-weight:700;line-height:1.3;letter-spacing:-.07em}.statement span{color:var(--teal)}.bullets{margin:22px 0 0;padding:0;list-style:none}.bullets li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}.bullets li:before{content:'✓';margin-right:10px;color:var(--teal)}.lyrics-card{padding:28px;border:1px solid var(--line);border-radius:9px;background:var(--surface);text-align:center}.artwork{width:105px;height:105px;margin:0 auto 17px;border-radius:6px;background:linear-gradient(140deg,#d0a17e,#79617e 52%,#344d69)}.lyrics-card strong{font-size:12px}.lyrics-card small{display:block;margin-top:4px;color:var(--muted);font-size:9px}.lyric-lines{margin-top:22px;color:#a1a79e;font-size:12px;line-height:2.2}.lyric-lines b{display:block;color:var(--teal);font-size:15px}.download{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.download h2{margin:7px 0;font-size:29px}.download p{margin:0;color:var(--muted);font-size:11px}.platforms{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.platform{padding:6px 9px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:8px;letter-spacing:.08em}.footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:28px 0 38px;color:var(--muted);font-size:9px}.footer-links{display:flex;gap:16px}.footer a:hover{color:var(--ink)}
+    body.dark{color-scheme:dark;--bg:#191d1b;--surface:#242a27;--surface-alt:#202623;--ink:#eef1ed;--muted:#a2aaa3;--line:#39413c;--teal:#8db9a8;--teal-soft:#2b3c34;--shadow:0 24px 70px #0005}body.dark .window{background:#202623;border-color:#39413c}body.dark .app{background:#191d1b;border-color:#39413c}body.dark .titlebar{background:#202623}body.dark .search,body.dark .player{background:#242a27;border-color:#39413c}body.dark .track{border-color:#303a34}body.dark .track.selected{background:#2b3c34}body.dark .progress{background:#39413c}body.dark .window-dots{color:#a2aaa3}
+    @media(max-width:800px){.hero{padding:65px 0}.app-content{padding:18px 16px 0}.player{margin:0 -16px;padding:9px 16px}.features{grid-template-columns:repeat(2,1fr)}.split{gap:28px}.download{align-items:flex-start;flex-direction:column}}@media(max-width:580px){.wrap{width:calc(100% - 30px)}.topbar{height:65px}.nav{gap:13px}.nav a:not(.source){display:none}.hero{padding:54px 0}.hero h1{font-size:44px}.hero p{font-size:13px}.window{padding:5px;border-radius:8px}.app-content{grid-template-rows:auto auto minmax(200px,1fr) 65px;min-height:360px;padding:15px 10px 0}.app-heading{align-items:flex-start;flex-direction:column;gap:9px}.toolbar{width:100%}.search{flex:1;width:auto}.tabs{overflow:auto}.tab{padding:7px 9px;white-space:nowrap}.player{grid-template-columns:34px minmax(70px,1fr) auto;gap:8px;margin:0 -10px;padding:8px 10px}.player-art{width:32px;height:32px}.progress{display:none}.controls{gap:7px}.features{grid-template-columns:1fr}.section{padding:56px 0}.split{grid-template-columns:1fr}.download{padding:24px}.download h2{font-size:25px}.footer{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
   </style>
 </head>
 <body>
   <header class="wrap topbar">
-    <a class="brand" href="#"><img src="../app/assets/icon.png" alt="">playr</a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#features">Features</a><a href="#experience">Experience</a><a href="#install">Get Playr</a>
-      <a class="nav-cta" href="https://github.com/GreenEnergy1/playr-tauri">View source ↗</a>
-    </nav>
+    <a class="brand" href="#"><img src="../app/assets/icon.png" alt="">Playr</a>
+    <nav class="nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#experience">Player</a><a href="#download">Download</a><a class="source" href="https://github.com/GreenEnergy1/playr-tauri">GitHub ↗</a></nav>
   </header>
-
   <main>
     <section class="wrap hero">
-      <div>
-        <div class="eyebrow">A desktop music player · v3.0</div>
-        <h1>Your music.<br><span>Your space.</span></h1>
-        <p class="lead">A focused music player built around the collection you already have. Browse your library, build a queue, find a radio station, and settle into the music.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/GreenEnergy1/playr-tauri/releases/tag/v.3.0">↓ Download Playr</a>
-          <a class="btn btn-secondary" href="#features">Explore features <span>↗</span></a>
-        </div>
-        <div class="meta">LINUX · WINDOWS · macOS &nbsp; / &nbsp; OPEN SOURCE</div>
+      <div class="hero-copy">
+        <div class="eyebrow">PLAYR DESKTOP · VERSION 3.0</div>
+        <h1>Your music, in its place.</h1>
+        <p>A desktop music player for the collection you already have. Browse your library, build a queue, tune into radio, and follow along with your local lyrics.</p>
+        <div class="actions"><a class="btn primary" href="https://github.com/GreenEnergy1/playr-tauri/releases/tag/v.3.0">Download Playr <span>↗</span></a><a class="btn secondary" href="#features">Explore the player</a></div>
+        <div class="availability">LINUX · WINDOWS · macOS &nbsp; / &nbsp; OPEN SOURCE</div>
       </div>
-      <div class="visual" aria-label="Preview of the Playr music library interface">
+      <div class="window" aria-label="Illustrative preview of the Playr desktop application">
         <div class="app">
-          <div class="app-top"><span>playr</span><span class="dots"><i></i><i></i><i></i></span></div>
-          <div class="app-body">
-            <aside class="sidebar">
-              <div class="side-label">YOUR MUSIC</div>
-              <div class="side-item active"><b>▦</b> Library</div><div class="side-item"><b>♫</b> Tracks</div><div class="side-item"><b>▤</b> Albums</div><div class="side-item"><b>♙</b> Artists</div><div class="side-item"><b>▱</b> Folders</div>
-              <div class="side-label" style="margin-top:24px">LISTEN</div><div class="side-item"><b>◉</b> Radio</div><div class="side-item"><b>≡</b> Queue</div>
-            </aside>
-            <div class="main">
-              <div class="main-head"><strong>Your library</strong><small>YOUR COLLECTION</small></div>
-              <div class="track active"><div class="cover"></div><div>Midnight City<small>M83 · Hurry Up, We're Dreaming</small></div><span class="duration">4:03</span></div>
-              <div class="track"><div class="cover c2"></div><div>Space Song<small>Beach House · Depression Cherry</small></div><span class="duration">5:20</span></div>
-              <div class="track"><div class="cover c3"></div><div>Sweet Disposition<small>The Temper Trap · Conditions</small></div><span class="duration">3:54</span></div>
-              <div class="track"><div class="cover"></div><div>After Dark<small>Mr.Kitty · Time</small></div><span class="duration">4:17</span></div>
-              <div class="now"><div class="cover"></div><div class="now-info">Midnight City<small>M83</small></div><div class="play">Ⅱ</div></div>
+          <div class="titlebar"><img src="../app/assets/icon.png" alt="">Playr <span class="window-dots">—　□　×</span></div>
+          <div class="app-content">
+            <div class="app-heading"><div><small>PLAYR LIBRARY</small><h3>Your music</h3></div><div class="toolbar"><div class="search">⌕ &nbsp; Search your music</div><div class="add-folder">＋ Add folder</div></div></div>
+            <div class="tabs"><span class="tab active">≡ &nbsp; Queue</span><span class="tab">♫ &nbsp; Tracks</span><span class="tab">◉ &nbsp; Albums</span><span class="tab">♙ &nbsp; Artists</span><span class="tab">▱ &nbsp; Folders</span><span class="tab">◉ &nbsp; Radio</span></div>
+            <div class="list">
+              <div class="track selected"><div class="cover"></div><div><strong>Midnight City</strong><small>M83</small></div><time>4:03</time></div>
+              <div class="track"><div class="cover two"></div><div><strong>Space Song</strong><small>Beach House</small></div><time>5:20</time></div>
+              <div class="track"><div class="cover three"></div><div><strong>Sweet Disposition</strong><small>The Temper Trap</small></div><time>3:54</time></div>
+              <div class="track"><div class="cover four"></div><div><strong>After Dark</strong><small>Mr.Kitty</small></div><time>4:17</time></div>
             </div>
+            <div class="player"><div class="player-art"></div><div class="player-info"><strong>Midnight City</strong><small>M83</small></div><div class="progress"><span></span></div><div class="controls"><span>‹</span><b>Ⅱ</b><span>›</span><span>⤨</span></div></div>
           </div>
         </div>
       </div>
     </section>
-
-    <section class="section" id="features">
-      <div class="wrap">
-        <div class="section-head"><div class="kicker">Made for listening</div><h2>Everything you need.<br>Nothing in the way.</h2><p>Playr keeps the essentials close and the clutter out. Your collection stays yours, and the controls stay where you expect them.</p></div>
-        <div class="features">
-          <article class="feature"><div class="feature-icon">▦</div><h3>Your library, organized</h3><p>Scan folders and subfolders. Browse by tracks, albums, artists or folders, search your collection, and see artwork from your music tags.</p></article>
-          <article class="feature"><div class="feature-icon">♫</div><h3>Playback that gets out of the way</h3><p>Build and reorder your queue, shuffle, repeat, and pick up where you left off. Keyboard shortcuts and native media controls are built in.</p></article>
-          <article class="feature"><div class="feature-icon">◉</div><h3>Radio when you want it</h3><p>Discover stations through Radio Browser, save favourites, or add a direct stream URL. Radio gets its own clean Now Playing view.</p></article>
-          <article class="feature"><div class="feature-icon">≋</div><h3>Lyrics that follow along</h3><p>Load local .lrc lyrics with synchronized highlighting. Select a line to jump to that moment in the track.</p></article>
-          <article class="feature"><div class="feature-icon">▧</div><h3>Artwork takes the stage</h3><p>Enjoy an immersive Now Playing view with blurred album art, prominent cover artwork, and focused playback controls.</p></article>
-          <article class="feature"><div class="feature-icon">◐</div><h3>Your interface, your way</h3><p>Choose light or dark themes and move through a compact interface designed to keep your music front and centre.</p></article>
-        </div>
+    <section class="section" id="features"><div class="wrap">
+      <div class="section-head"><div class="kicker">INSIDE PLAYR</div><h2>A player built around your library.</h2><p>Not a streaming service. Not a recommendation feed. Just the tools to browse, play and enjoy the music you keep.</p></div>
+      <div class="features">
+        <article class="feature"><div class="feature-icon">▦</div><h3>Music library</h3><p>Scan folders and subfolders. Browse tracks, albums, artists and folders, with artwork from your music files.</p></article>
+        <article class="feature"><div class="feature-icon">♫</div><h3>Playback & queue</h3><p>Queue and reorder tracks, shuffle, repeat, restore your listening session and use keyboard shortcuts.</p></article>
+        <article class="feature"><div class="feature-icon">◉</div><h3>Internet radio</h3><p>Discover stations with Radio Browser, save favourites or add a direct stream URL.</p></article>
+        <article class="feature"><div class="feature-icon">≋</div><h3>Synchronized lyrics</h3><p>Load local .lrc files, follow highlighted lines and jump to a lyric's timestamp.</p></article>
+        <article class="feature"><div class="feature-icon">▧</div><h3>Now Playing</h3><p>An immersive view with blurred album artwork, large cover art and focused playback controls.</p></article>
+        <article class="feature"><div class="feature-icon">◐</div><h3>Desktop integration</h3><p>Light and dark themes, native media controls and platform integration for your desktop.</p></article>
       </div>
-    </section>
-
-    <section class="section" id="experience">
-      <div class="wrap split">
-        <div>
-          <div class="kicker">A little more personal</div>
-          <div class="quote">Your files. Your queue. Your <span>way of listening.</span></div>
-          <ul class="checklist"><li>No account or sign-in required</li><li>Local music library and local lyric files</li><li>Queue, shuffle and repeat controls</li><li>Native desktop media integration</li><li>Internet radio alongside your collection</li></ul>
-        </div>
-        <div class="lyric-card">
-          <div class="album"></div><div class="song">A track in its own moment</div><div class="artist">Now Playing · Playr</div>
-          <div class="lyrics">Let the music find its way<br><strong>Stay here for a little while</strong>And let the noise fall away</div>
-          <div class="note">Illustrative player preview · lyrics are loaded from your local files.</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="install">
-      <div class="wrap">
-        <div class="download">
-          <div><div class="kicker">Playr 3.0.0 · Public testing release</div><h2>Ready when you are.</h2><p>Available for Linux, Windows and macOS. Check the release page for current installers and notes.</p><div class="platforms"><span class="platform">LINUX · DEB / RPM / APPIMAGE</span><span class="platform">WINDOWS · EXE / MSI</span><span class="platform">macOS · DMG</span></div></div>
-          <div class="download-actions"><a class="btn btn-primary" href="https://github.com/GreenEnergy1/playr-tauri/releases/tag/v.3.0">Get the latest release ↗</a><a class="btn btn-secondary" href="https://github.com/GreenEnergy1/playr-tauri#readme">Build from source</a></div>
-        </div>
-        <p class="note">Playr is under active development. Audio compatibility and radio playback can vary with your operating system and the stream provider. Read the release notes before installing.</p>
-      </div>
-    </section>
+    </div></section>
+    <section class="section" id="experience"><div class="wrap split">
+      <div><div class="kicker">YOUR LISTENING SPACE</div><div class="statement">The music stays yours. The interface <span>stays out of the way.</span></div><ul class="bullets"><li>Local music folders and metadata</li><li>Queue, shuffle and repeat controls</li><li>Lyrics loaded from your own .lrc or .txt files</li><li>Radio stations alongside your music library</li><li>Native desktop media controls</li></ul></div>
+      <div class="lyrics-card"><div class="artwork"></div><strong>Now Playing</strong><small>Album artwork · track information</small><div class="lyric-lines">Lyrics move with the music.<b>Follow the line that's playing.</b>Tap a line to seek to that moment.</div></div>
+    </div></section>
+    <section class="section" id="download"><div class="wrap"><div class="download">
+      <div><div class="kicker">PLAYR 3.0.0 · PUBLIC TESTING</div><h2>Get the player.</h2><p>Choose your platform from the latest GitHub release. Read the release notes before installing.</p><div class="platforms"><span class="platform">LINUX · DEB / RPM / APPIMAGE</span><span class="platform">WINDOWS · EXE / MSI</span><span class="platform">macOS · DMG</span></div></div>
+      <div class="actions"><a class="btn primary" href="https://github.com/GreenEnergy1/playr-tauri/releases/tag/v.3.0">View downloads ↗</a><a class="btn secondary" href="https://github.com/GreenEnergy1/playr-tauri">Source code</a></div>
+    </div></div></section>
   </main>
-
-  <footer class="wrap footer">
-    <a class="brand" href="#"><img src="../app/assets/icon.png" alt="">playr</a>
-    <span>Made for the music you already have. · © 2026 Kajoza Tech</span>
-    <div class="footer-links"><a href="https://github.com/GreenEnergy1/playr-tauri">GitHub</a><a href="https://github.com/GreenEnergy1/playr-tauri/releases">Releases</a><a href="https://github.com/GreenEnergy1">Kajoza Tech</a></div>
-  </footer>
+  <footer class="wrap footer"><a class="brand" href="#"><img src="../app/assets/icon.png" alt="">Playr</a><span>Built by Kajoza Tech · ISC License</span><div class="footer-links"><a href="https://github.com/GreenEnergy1/playr-tauri">GitHub</a><a href="https://github.com/GreenEnergy1/playr-tauri/releases">Releases</a></div></footer>
+  <script>
+    // Keep the landing page's preview in step with Playr's light/dark appearance.
+    const themeButton = document.createElement('button');
+    themeButton.type = 'button';
+    themeButton.textContent = '◐';
+    themeButton.setAttribute('aria-label','Toggle page theme');
+    themeButton.title = 'Toggle light and dark appearance';
+    themeButton.style.cssText = 'position:fixed;right:18px;bottom:18px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 4px 18px #0001';
+    themeButton.addEventListener('click',()=>document.body.classList.toggle('dark'));
+    document.body.append(themeButton);
+  </script>
 </body>
 </html>
